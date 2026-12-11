@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Satchel</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b6b">
+<meta name="description" content="Satchel keeps every booking, confirmation code, address and link for your trips in one place, with a currency converter, and works offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Satchel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#f5efe2; --surface:#fffdf8; --surface2:#f0e9d9; --ink:#14232b; --muted:#667780; --line:#e2d9c5;
+  --accent:#0f6b6b; --accent-ink:#ffffff; --accent-soft:#d9ece9; --coral:#d9492c; --coral-soft:#fbe3dc;
+  --ok:#2f7d4f; --shadow:0 1px 2px rgba(20,35,43,.06),0 6px 18px rgba(20,35,43,.07);
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+  --r:16px; --tabh:64px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e191e; --surface:#16262d; --surface2:#1d3139; --ink:#eef3f0; --muted:#93a5ab; --line:#2a3f47;
+    --accent:#4fc3b5; --accent-ink:#06201d; --accent-soft:#17383a; --coral:#ff7a5c; --coral-soft:#3b2520;
+    --ok:#6fcf97; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e191e; --surface:#16262d; --surface2:#1d3139; --ink:#eef3f0; --muted:#93a5ab; --line:#2a3f47;
+  --accent:#4fc3b5; --accent-ink:#06201d; --accent-soft:#17383a; --coral:#ff7a5c; --coral-soft:#3b2520;
+  --ok:#6fcf97; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans);min-height:100dvh;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+body.lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;font-family:var(--serif);font-weight:700;letter-spacing:-.01em}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+#app{max-width:640px;margin:0 auto;min-height:100dvh;position:relative}
+#view{padding:0 16px calc(var(--tabh) + 96px + env(safe-area-inset-bottom))}
+
+/* header */
+.top{display:flex;align-items:center;gap:10px;padding:18px 0 10px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 78%,transparent)}
+.top h1{font-size:30px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:block}
+.pill.off i{background:var(--coral)}
+.pill.off{color:var(--coral);border-color:var(--coral)}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none;padding:0}
+.icon-btn svg,.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn.plain{border:0;background:transparent}
+
+/* tab bar */
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:640px;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--surface);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:52px;font-size:11px;font-weight:600;color:var(--muted);border-radius:12px}
+.tabbar svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button[aria-current="page"]{color:var(--accent)}
+.tabbar button[aria-current="page"] svg{stroke-width:2.3}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--coral);border-color:var(--coral)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.block{width:100%}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.5}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.fab{position:fixed;right:max(16px,calc(50% - 304px));bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));z-index:15;min-height:54px;padding:0 22px;border-radius:99px;box-shadow:var(--shadow);font-size:16px}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.section-title{font-family:var(--serif);font-size:19px;margin:22px 0 10px}
+.empty{text-align:center;padding:36px 18px;color:var(--muted)}
+.empty .big{font-size:52px;margin-bottom:6px}
+.empty h2{color:var(--ink);font-size:24px;margin-bottom:6px}
+.notice{background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:14px}
+.notice.warn{background:var(--coral-soft);border-color:var(--coral)}
+.notice .row{margin-top:8px}
+
+/* trip card */
+.trip{display:block;width:100%;text-align:left;padding:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);margin:0 0 14px}
+.trip-band{padding:16px 16px 14px;color:#fff;display:flex;gap:12px;align-items:flex-start;position:relative}
+.trip-band .emo{font-size:34px;line-height:1}
+.trip-band h3{font-size:22px;color:#fff;line-height:1.15}
+.trip-band .sub{opacity:.9;font-size:14px;margin-top:2px}
+.trip-foot{display:flex;justify-content:space-between;gap:8px;padding:10px 16px;font-size:14px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--surface);white-space:nowrap}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.chip.hot{background:var(--coral-soft);color:var(--coral);border-color:transparent}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;flex-wrap:nowrap}
+.chips::-webkit-scrollbar{display:none}
+button.chip{min-height:36px}
+
+/* ticket (booking) */
+.ticket{position:relative;display:block;width:100%;text-align:left;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);margin:0 0 12px;overflow:hidden}
+.ticket-main{display:flex;gap:12px;padding:13px 14px}
+.ticket .emo{font-size:26px;line-height:1.1;flex:none;width:34px;text-align:center}
+.ticket h4{margin:0;font-size:16.5px;line-height:1.25;font-weight:700}
+.ticket .meta{font-size:13.5px;color:var(--muted);margin-top:2px}
+.ticket .when{font-size:13px;font-weight:700;color:var(--accent);white-space:nowrap;text-align:right}
+.ticket-code{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:2px dashed var(--line);background:var(--surface2);position:relative}
+.ticket-code::before,.ticket-code::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.ticket-code::before{left:-9px}.ticket-code::after{right:-9px}
+.code-label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.code{font-family:var(--mono);font-weight:700;font-size:18px;letter-spacing:.08em;word-break:break-all;user-select:all}
+.ticket.during{background:transparent;box-shadow:none;border-style:dashed}
+.ticket.during .ticket-main{padding:9px 14px;align-items:center}
+.ticket.during .emo{font-size:20px}
+
+/* timeline */
+.day{margin:20px 0 8px;display:flex;align-items:baseline;gap:10px}
+.day h3{font-size:19px}
+.day .dn{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.day.today h3{color:var(--coral)}
+
+/* segmented */
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px;margin:0 0 14px}
+.seg button{flex:1;min-height:38px;border:0;background:none;border-radius:10px;font-weight:600;font-size:14px;color:var(--muted);padding:0 6px}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* forms */
+.form{display:grid;gap:14px}
+.field{display:grid;gap:5px}
+.field>span,.field>label{font-size:13px;font-weight:700;color:var(--muted)}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:16px}
+textarea{min-height:84px;resize:vertical}
+input[type="checkbox"]{width:22px;height:22px;min-height:0;accent-color:var(--accent);flex:none}
+input.mono{font-family:var(--mono);letter-spacing:.06em;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two.cost{grid-template-columns:1.4fr 1fr}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatch[aria-pressed="true"]{border-color:var(--ink)}
+.emojis{display:flex;gap:6px;flex-wrap:wrap}
+.emojis button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:22px;padding:0}
+.emojis button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}
+details.paste{border:1px dashed var(--accent);border-radius:14px;padding:10px 12px;background:var(--accent-soft)}
+details.paste summary{font-weight:700;cursor:pointer;min-height:28px}
+details.paste textarea{margin-top:10px;min-height:110px}
+.linkrow{display:grid;grid-template-columns:1fr 1.6fr 44px;gap:8px}
+
+/* sheet */
+.overlay{position:fixed;inset:0;background:rgba(8,16,20,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.overlay.out{opacity:0;transition:opacity .18s}
+.sheet{width:100%;max-width:640px;max-height:92dvh;background:var(--bg);border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:rise .22s ease-out;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.sheet.tall{height:92dvh}
+.sheet-head{display:flex;align-items:center;gap:8px;padding:14px 12px 8px 18px}
+.sheet-head h2{flex:1;font-size:22px}
+.sheet-body{overflow-y:auto;padding:4px 18px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheet-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 2px;background:linear-gradient(transparent,var(--bg) 30%)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.dialog-wrap{align-items:center;padding:20px}
+.dialog{background:var(--surface);border-radius:20px;padding:20px;max-width:420px;width:100%;box-shadow:var(--shadow);animation:fade .15s}
+.dialog h3{font-size:21px;margin-bottom:6px}
+.dialog .btns{display:grid;gap:8px;margin-top:16px}
+
+/* booking detail */
+.hero{display:flex;gap:12px;align-items:center;margin:2px 0 14px}
+.hero .emo{font-size:40px}
+.hero h3{font-size:24px;line-height:1.15}
+.bigcode{background:var(--surface);border:2px solid var(--ink);border-radius:16px;padding:14px;margin:0 0 14px;text-align:center}
+.bigcode .code{font-size:32px;display:block;margin:4px 0 12px}
+.kv{display:grid;gap:12px;margin:0 0 14px}
+.kv>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
+.kv .v{font-size:16px;white-space:pre-wrap;word-break:break-word}
+.kv .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.large{position:fixed;inset:0;z-index:80;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
+.large .t{font-size:22px;font-weight:700}
+.large .c{font-family:var(--mono);font-weight:800;font-size:clamp(34px,13vw,96px);letter-spacing:.06em;word-break:break-all;line-height:1.1}
+.large .h{font-size:14px;color:#555}
+
+/* checklist / info */
+.todo{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.todo.done span.tx{text-decoration:line-through;color:var(--muted)}
+.todo .tx{flex:1;min-width:0;word-break:break-word}
+.bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:6px 0 14px}
+.bar>div{height:100%;background:var(--accent);border-radius:99px;transition:width .25s}
+
+/* currency */
+.cur-row{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.cur-row.home{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cur-code{font-family:var(--mono);font-weight:800;font-size:19px;letter-spacing:.04em}
+.cur-name{font-size:11.5px;color:var(--muted);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:96px}
+.cur-row input{font-size:24px;font-weight:700;text-align:right;border:0;background:transparent;padding:4px 0;min-height:40px;font-variant-numeric:tabular-nums}
+.cur-note{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin-top:-4px}
+.cur-note button{border:0;background:none;color:var(--accent);font-weight:700;padding:2px 0;font-size:12.5px;min-height:28px}
+.clock{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.clock .ct{font-family:var(--serif);font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+.big-num{font-family:var(--serif);font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat .label{display:block;margin-bottom:2px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 84px + env(safe-area-inset-bottom));z-index:90;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-weight:600;font-size:14.5px;box-shadow:var(--shadow);max-width:90vw;text-align:center;animation:fade .15s}
+.hide{display:none!important}
+
+</style>
+</head>
+<body>
+<div id="app"><main id="view" aria-live="polite"></main><nav class="tabbar" id="tabs" aria-label="Main"></nav></div>
+<div id="layer"></div>
+<noscript><p style="padding:24px;font-family:sans-serif">Satchel needs JavaScript to run.</p></noscript>
+<script>
+(() => {
+'use strict';
+/* ===== Satchel core: helpers, state, rates, UI primitives ===== */
+const MODE = 'pwa'; // 'pwa' (installed, offline) or 'claude' (inside Claude)
+const KEY = 'satchel.v1';
+const $ = (s, r = document) => r.querySelector(s);
+
+function add(el, kids) {
+  for (const k of kids.flat(Infinity)) {
+    if (k == null || k === false) continue;
+    el.append(k.nodeType ? k : document.createTextNode(String(k)));
+  }
+}
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (v === true) el.setAttribute(k, '');
+    else el.setAttribute(k, v);
+  }
+  add(el, kids);
+  return el;
+}
+
+const ICONS = {
+  trips: '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>',
+  wallet: '<path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1.5H4zM4 9.5h16V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 13.5h3"/>',
+  tools: '<circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.6-.8-1.7-1.2-3-1.2-1.7 0-2.9.9-2.9 2.1 0 2.9 6 1.3 6 4.3 0 1.2-1.3 2.1-3.1 2.1-1.4 0-2.5-.5-3.1-1.4M12 6v2m0 8v2"/>',
+  prefs: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  more: '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  trash: '<path d="M4 7h16M10 7V4.5h4V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
+  map: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+};
+function icon(name) {
+  const s = document.createElement('span');
+  s.style.display = 'contents';
+  s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>'; // static markup only
+  return s;
+}
+function iconBtn(name, label, fn, cls) {
+  return h('button', { class: 'icon-btn ' + (cls || ''), 'aria-label': label, onclick: fn }, icon(name));
+}
+
+/* ---------- Dates ---------- */
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseYMD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const todayYMD = () => ymd(new Date());
+const addDays = (s, n) => { const d = parseYMD(s); d.setDate(d.getDate() + n); return ymd(d); };
+const diffDays = (a, b) => Math.round((parseYMD(a) - parseYMD(b)) / 864e5);
+const fmtDate = (s, o) => s ? parseYMD(s).toLocaleDateString(undefined, o || { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+function fmtTime(t) {
+  if (!t) return '';
+  const [H, M] = t.split(':').map(Number);
+  if (S.settings.h24) return `${pad(H)}:${pad(M)}`;
+  return `${((H + 11) % 12) + 1}:${pad(M)} ${H >= 12 ? 'PM' : 'AM'}`;
+}
+function fmtRange(a, b) {
+  if (!a) return 'Dates not set';
+  const o = { month: 'short', day: 'numeric' };
+  const y = { ...o, year: 'numeric' };
+  if (!b || b === a) return fmtDate(a, y);
+  const A = parseYMD(a), B = parseYMD(b);
+  return A.getFullYear() === B.getFullYear() ? `${fmtDate(a, o)} – ${fmtDate(b, y)}` : `${fmtDate(a, y)} – ${fmtDate(b, y)}`;
+}
+function relDays(n) {
+  if (n === 0) return 'today';
+  if (n === 1) return 'tomorrow';
+  if (n === -1) return 'yesterday';
+  return n > 0 ? `in ${n} days` : `${-n} days ago`;
+}
+
+/* ---------- Money ---------- */
+const BUILTIN = {
+  asOf: 'Dec 2026',
+  rates: { USD: 1, CAD: 1.43, EUR: 0.86, GBP: 0.75, CHF: 0.80, JPY: 155, CNY: 7.1, HKD: 7.8, TWD: 31.5, KRW: 1450, SGD: 1.30, THB: 33.9, VND: 26300, IDR: 16600, MYR: 4.15, PHP: 59, INR: 90, LKR: 305, NPR: 142, AUD: 1.52, NZD: 1.75, FJD: 2.28, MXN: 18.3, BRL: 5.4, ARS: 1450, CLP: 940, COP: 3900, PEN: 3.4, CRC: 500, DOP: 63, JMD: 158, AED: 3.6725, SAR: 3.75, QAR: 3.64, ILS: 3.2, JOD: 0.709, TRY: 42.5, EGP: 47.5, MAD: 9.2, ZAR: 17.2, KES: 129, TZS: 2450, SEK: 9.4, NOK: 10.1, DKK: 6.4, ISK: 125, CZK: 21, PLN: 3.65, HUF: 335, RON: 4.4, BGN: 1.68, RSD: 100, GEL: 2.7, UAH: 42 }
+};
+const CODES = Object.keys(BUILTIN.rates).sort();
+let _dn = null;
+function curName(code) {
+  try { _dn = _dn || new Intl.DisplayNames(['en'], { type: 'currency' }); return _dn.of(code) || code; } catch (e) { return code; }
+}
+function parseAmount(str) {
+  if (str == null) return null;
+  let s = String(str).replace(/[^\d.,-]/g, '');
+  if (!s || s === '-') return null;
+  if (s.includes(',') && s.includes('.')) s = s.replace(/,/g, '');
+  else if (s.includes(',')) s = /,\d{1,2}$/.test(s) && s.split(',').length === 2 ? s.replace(',', '.') : s.replace(/,/g, '');
+  const n = parseFloat(s);
+  return Number.isFinite(n) ? n : null;
+}
+function digits(code) {
+  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits; } catch (e) { return 2; }
+}
+function fmtMoney(v, code) {
+  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(v); } catch (e) { return `${code} ${Number(v).toFixed(2)}`; }
+}
+function plain(v, code) {
+  const d = digits(code);
+  return Number(v).toFixed(d).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+}
+function baseRate(code) {
+  const r = S.rates && S.rates.rates && S.rates.rates[code];
+  return r || BUILTIN.rates[code] || null;
+}
+function rateOf(code) { return S.settings.custom[code] || baseRate(code); }
+function convert(a, from, to) {
+  if (from === to) return a;
+  const rf = rateOf(from), rt = rateOf(to);
+  return rf && rt ? a / rf * rt : null;
+}
+async function refreshRates(manual) {
+  if (!manual && !navigator.onLine) return false;
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: ctl.signal, cache: 'no-store' });
+    if (!res.ok) throw new Error('http ' + res.status);
+    const j = await res.json();
+    if (!j || !j.rates || !j.rates.USD) throw new Error('bad payload');
+    S.rates = { rates: j.rates, updated: Date.now(), source: 'live' };
+    save();
+    if (manual) toast('Rates updated');
+    if (typeof onRatesChanged === 'function') onRatesChanged();
+    return true;
+  } catch (e) {
+    if (manual) toast(!navigator.onLine ? "You're offline — using saved rates"
+      : MODE === 'claude' ? "Live rates can't load inside Claude. Set your own rate, or use the installed app."
+        : "Couldn't reach the rate service");
+    return false;
+  } finally { clearTimeout(t); }
+}
+
+/* ---------- State ---------- */
+let S;
+let storageOK = true;
+const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+const fresh = () => ({ v: 1, settings: { home: 'CAD', theme: 'auto', h24: false, favs: ['USD', 'EUR', 'THB'], clocks: [], custom: {}, lastBackup: 0, nudgeUntil: 0, noticeSeen: false }, rates: null, trips: [] });
+function migrate(d) {
+  const f = fresh();
+  d = d && typeof d === 'object' ? d : {};
+  d.settings = Object.assign(f.settings, d.settings || {});
+  d.trips = Array.isArray(d.trips) ? d.trips : [];
+  d.trips.forEach(t => { t.bookings = t.bookings || []; t.checklist = t.checklist || []; t.info = t.info || []; t.notes = t.notes || ''; });
+  d.v = 1; d.rates = d.rates || null;
+  return d;
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { storageOK = false; }
+  if (raw) {
+    try { S = migrate(JSON.parse(raw)); return; }
+    catch (e) { try { localStorage.setItem(KEY + '.corrupt', raw); } catch (_) { } }
+  }
+  S = fresh();
+}
+let saveT;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(flush, 120);
+}
+function flush() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; } catch (e) { storageOK = false; }
+}
+function commit() { save(); render(); }
+window.addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
+/* ---------- Clipboard / toast ---------- */
+let toastT;
+function toast(msg) {
+  const old = $('#toast'); if (old) old.remove();
+  const el = h('div', { class: 'toast', id: 'toast', role: 'status' }, msg);
+  document.body.append(el);
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.remove(), 2400);
+}
+async function copyText(t, msg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    const ta = h('textarea', { style: { position: 'fixed', opacity: '0', top: '0' } });
+    ta.value = t; document.body.append(ta); ta.focus(); ta.select();
+    try { ok = document.execCommand('copy'); } catch (_) { }
+    ta.remove();
+  }
+  if (ok) toast(msg || 'Copied');
+  else showText('Select and copy', t);
+}
+function showText(title, text) {
+  openSheet(title, () => {
+    const ta = h('textarea', { readonly: true, style: { minHeight: '220px', fontFamily: 'var(--mono)', fontSize: '13px' } });
+    ta.value = text;
+    setTimeout(() => { ta.focus(); ta.select(); }, 60);
+    return [h('p', { class: 'muted small' }, 'Copying is blocked here. Press and hold, then choose Select all → Copy.'), ta];
+  });
+}
+
+/* ---------- Sheets & dialogs ---------- */
+const sheets = [];
+function openSheet(title, build, o = {}) {
+  const prevFocus = document.activeElement;
+  const overlay = h('div', { class: 'overlay' });
+  const body = h('div', { class: 'sheet-body' });
+  let closed = false;
+  const ctl = {
+    el: overlay, body,
+    close() {
+      if (closed) return; closed = true;
+      const i = sheets.indexOf(ctl); if (i >= 0) sheets.splice(i, 1);
+      overlay.classList.add('out'); setTimeout(() => overlay.remove(), 180);
+      if (!sheets.length) document.body.classList.remove('lock');
+      try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) { }
+      o.onClose && o.onClose();
+    }
+  };
+  const panel = h('div', { class: 'sheet' + (o.tall ? ' tall' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    h('div', { class: 'sheet-head' }, h('h2', null, title), iconBtn('close', 'Close', () => ctl.close(), 'plain')), body);
+  overlay.append(panel);
+  overlay.addEventListener('click', e => { if (e.target === overlay) ctl.close(); });
+  add(body, [build(ctl.close, ctl)]);
+  $('#layer').append(overlay);
+  sheets.push(ctl); document.body.classList.add('lock');
+  return ctl;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheets.length) sheets[sheets.length - 1].close(); });
+
+function ask({ title, body, buttons }) {
+  return new Promise(resolve => {
+    const overlay = h('div', { class: 'overlay dialog-wrap', style: { zIndex: 70 } });
+    const done = v => { overlay.remove(); if (!sheets.length) document.body.classList.remove('lock'); resolve(v); };
+    overlay.append(h('div', { class: 'dialog', role: 'alertdialog', 'aria-modal': 'true' },
+      h('h3', null, title), body ? h('p', { class: 'muted', style: { margin: '4px 0 0' } }, body) : null,
+      h('div', { class: 'btns' }, buttons.map(b => h('button', { class: 'btn ' + (b.kind || ''), onclick: () => done(b.value) }, b.label)))));
+    overlay.addEventListener('click', e => { if (e.target === overlay) done(null); });
+    $('#layer').append(overlay); document.body.classList.add('lock');
+  });
+}
+const confirmDlg = (title, body, okLabel, danger) => ask({ title, body, buttons: [{ label: okLabel || 'OK', value: true, kind: danger ? 'danger' : 'primary' }, { label: 'Cancel', value: false }] });
+
+/* ---------- Small shared builders ---------- */
+function field(label, input, hint) {
+  return h('label', { class: 'field' }, h('span', null, label), input, hint ? h('span', { class: 'small muted', style: { fontWeight: 400 } }, hint) : null);
+}
+function copyBtn(text, label, cls) {
+  return h('button', { class: 'btn sm ' + (cls || ''), type: 'button', onclick: e => { e.stopPropagation(); copyText(text); } }, icon('copy'), label || 'Copy');
+}
+function safeUrl(u) {
+  u = String(u || '').trim();
+  if (!u) return null;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch (e) { return null; }
+}
+function mapsUrl(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+
+/* ===== Trips, bookings, itinerary ===== */
+const TYPES = {
+  flight: { label: 'Flight', emoji: '✈️', start: 'Departs', end: 'Arrives', route: true, prov: 'Airline', ph: 'e.g. AC 880 Toronto → Lisbon' },
+  stay: { label: 'Stay', emoji: '🏨', start: 'Check-in', end: 'Check-out', span: true, prov: 'Hotel / host / platform', ph: 'Hotel or rental name' },
+  train: { label: 'Train / Bus', emoji: '🚆', start: 'Departs', end: 'Arrives', route: true, prov: 'Operator', ph: 'e.g. Lisbon → Porto' },
+  car: { label: 'Car / Transfer', emoji: '🚗', start: 'Pick-up', end: 'Drop-off', span: true, prov: 'Company', ph: 'Rental or transfer' },
+  activity: { label: 'Activity', emoji: '🎟️', start: 'Starts', end: 'Ends', span: true, prov: 'Operator / venue', ph: 'Tour, ticket or event' },
+  food: { label: 'Restaurant', emoji: '🍽️', start: 'Reservation', end: null, prov: 'Restaurant / platform', ph: 'Restaurant name' },
+  other: { label: 'Other', emoji: '📌', start: 'Starts', end: 'Ends', span: true, prov: 'Provider', ph: 'What is it?' }
+};
+const TYPE_ORDER = ['flight', 'stay', 'train', 'car', 'activity', 'food', 'other'];
+const TRIP_EMOJI = ['🌴', '🏔️', '🏙️', '🏖️', '🗼', '🚂', '🍷', '🏝️', '🌍', '⛩️', '🏛️', '🎿'];
+const TRIP_COLORS = ['#0f6b6b', '#c4472d', '#3b5ba9', '#7a4fa0', '#a8710f', '#2f7d4f'];
+const STARTER = ['Passports / ID valid for the whole trip', 'Check visa and entry requirements', 'Travel insurance details saved in Info', 'Download offline maps for each area', 'Save eSIM / roaming plan details', 'Screenshot or print key confirmations', 'Charger, power bank and plug adapters', 'Tell the bank you are travelling', 'A little local cash', 'Medications and copies of prescriptions'];
+const INFO_IDEAS = ['Travel insurance policy #', 'Insurance emergency phone', 'Embassy / consulate', 'Local emergency number', 'Wi-Fi password', 'eSIM provider / plan', 'Loyalty program #', 'Passport expiry'];
+
+const findTrip = id => S.trips.find(t => t.id === id);
+const bkey = b => (b.startDate || '9999-99-99') + ' ' + (b.startTime || '99:99') + ' ' + (b.created || 0);
+const sortedBookings = t => t.bookings.slice().sort((a, b) => bkey(a).localeCompare(bkey(b)));
+const typeOf = b => TYPES[b.type] || TYPES.other;
+
+function tripStatus(t) {
+  if (!t.start) return { label: 'Dates TBD' };
+  const today = todayYMD(), end = t.end || t.start;
+  if (today < t.start) { const n = diffDays(t.start, today); return { label: n === 1 ? 'Tomorrow' : `In ${n} days`, hot: n <= 14 }; }
+  if (today <= end) return { label: `Day ${diffDays(today, t.start) + 1} of ${diffDays(end, t.start) + 1}`, hot: true };
+  return { label: 'Past trip' };
+}
+
+function offlinePill() {
+  const on = navigator.onLine;
+  const label = on ? 'Online' : (offlineReady ? 'Offline · ready' : 'Offline');
+  return h('span', { class: 'pill' + (on ? '' : ' off'), title: on ? 'Connected' : 'No connection — everything you saved is still here' }, h('i'), label);
+}
+
+/* ---------- Ticket card ---------- */
+function ticket(b, trip, o = {}) {
+  const T = typeOf(b), kind = o.kind || 'start';
+  let when = '';
+  if (kind === 'start') when = fmtTime(b.startTime);
+  else if (kind === 'end') when = (T.end || 'Ends') + (b.endTime ? ' ' + fmtTime(b.endTime) : '');
+  else if (kind === 'during') when = `Night ${o.night}`;
+  const meta = [];
+  if (kind === 'start' || kind === 'end') {
+    if (T.route && (b.from || b.to)) meta.push(`${b.from || '…'} → ${b.to || '…'}`);
+    else if (b.provider) meta.push(b.provider);
+    if (T.route && b.endDate && kind === 'start') meta.push(`arrives ${b.endDate !== b.startDate ? fmtDate(b.endDate) + ' ' : ''}${fmtTime(b.endTime)}`.trim());
+    if (b.address && !T.route) meta.push(b.address.split('\n')[0]);
+  }
+  if (o.showTrip) meta.push(trip.name);
+  if (o.showDate && b.startDate) meta.unshift(fmtDate(b.startDate));
+  const open = () => openBooking(trip.id, b.id);
+  const el = h('div', {
+    class: 'ticket' + (kind === 'during' ? ' during' : ''), role: 'button', tabindex: '0',
+    onclick: open, onkeydown: e => { if (e.target === el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); } }
+  },
+    h('div', { class: 'ticket-main' },
+      h('span', { class: 'emo' }, T.emoji),
+      h('div', { class: 'grow' }, h('h4', null, b.title), meta.length ? h('div', { class: 'meta' }, meta.join(' · ')) : null),
+      when ? h('div', { class: 'when' }, when) : null),
+    b.code && kind !== 'during' ? h('div', { class: 'ticket-code' },
+      h('span', { class: 'code-label' }, 'Code'), h('span', { class: 'code grow' }, b.code), copyBtn(b.code, 'Copy')) : null);
+  return el;
+}
+
+/* ---------- Trips list ---------- */
+function nextUp() {
+  const now = new Date(), today = todayYMD(), nowKey = today + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+  let best = null;
+  for (const t of S.trips) for (const b of t.bookings) {
+    if (!b.startDate || b.startDate < today) continue;
+    const k = b.startDate + ' ' + (b.startTime || '00:00');
+    if (b.startDate === today && b.startTime && k < nowKey) continue;
+    if (!best || k < best.k) best = { t, b, k };
+  }
+  return best;
+}
+
+function viewHome() {
+  const root = h('div');
+  root.append(h('div', { class: 'top' }, h('h1', null, 'Trips'), offlinePill()));
+  if (!storageOK) root.append(h('div', { class: 'notice warn' }, h('b', null, "Can't save on this browser. "), 'Your changes will be lost when you close this page. Use Settings → Copy backup to keep them.'));
+  if (MODE === 'claude' && !S.settings.noticeSeen) {
+    root.append(h('div', { class: 'notice' }, h('b', null, 'Running inside Claude. '),
+      'Your data is stored on this device only. For true offline use with no signal, install the standalone version of Satchel (see Settings).',
+      h('div', { class: 'row' }, h('button', { class: 'btn sm', onclick: () => { S.settings.noticeSeen = true; commit(); } }, 'Got it'))));
+  }
+  const created = S.trips.flatMap(t => t.bookings.map(b => b.created || Date.now()));
+  const nb = created.length && (Date.now() - Math.min(...created) > 3 * 864e5) && (Date.now() - (S.settings.lastBackup || 0) > 30 * 864e5) && Date.now() > (S.settings.nudgeUntil || 0);
+  if (nb) root.append(h('div', { class: 'notice warn' }, h('b', null, 'Back up your trips. '), 'Browsers can clear saved data. A copy takes ten seconds.',
+    h('div', { class: 'row' }, h('button', { class: 'btn sm primary', onclick: () => go('prefs') }, 'Open backup'),
+      h('button', { class: 'btn sm', onclick: () => { S.settings.nudgeUntil = Date.now() + 7 * 864e5; commit(); } }, 'Later'))));
+
+  if (!S.trips.length) {
+    root.append(h('div', { class: 'empty' }, h('div', { class: 'big' }, '🧳'), h('h2', null, 'Your trips live here'),
+      h('p', null, 'Bookings, confirmation codes, addresses and links, all saved on your phone so they work with no signal.'),
+      h('div', { style: { display: 'grid', gap: '10px', maxWidth: '300px', margin: '16px auto 0' } },
+        h('button', { class: 'btn primary', onclick: () => tripForm() }, icon('plus'), 'Create a trip'),
+        h('button', { class: 'btn', onclick: () => { const t = sampleTrip(); S.trips.push(t); commit(); go('t-' + t.id); } }, 'Explore a sample trip'))));
+    return root;
+  }
+  const nx = nextUp();
+  if (nx) {
+    root.append(h('div', { class: 'label', style: { margin: '4px 0 8px' } }, `Next up · ${relDays(diffDays(nx.b.startDate, todayYMD()))}`), ticket(nx.b, nx.t, { showTrip: true, showDate: true }));
+  }
+  const today = todayYMD();
+  const live = S.trips.filter(t => (t.end || t.start || '9999') >= today).sort((a, b) => (a.start || '9999').localeCompare(b.start || '9999'));
+  const past = S.trips.filter(t => !live.includes(t)).sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+  const card = t => {
+    const st = tripStatus(t);
+    return h('button', { class: 'trip', onclick: () => go('t-' + t.id), 'aria-label': t.name },
+      h('div', { class: 'trip-band', style: { background: t.color || TRIP_COLORS[0] } },
+        h('span', { class: 'emo' }, t.emoji || '🧳'),
+        h('div', { class: 'grow' }, h('h3', null, t.name), h('div', { class: 'sub' }, [t.dest, fmtRange(t.start, t.end)].filter(Boolean).join(' · ')))),
+      h('div', { class: 'trip-foot' }, h('span', { class: 'chip ' + (st.hot ? 'hot' : 'soft') }, st.label),
+        h('span', { class: 'muted' }, `${t.bookings.length} booking${t.bookings.length === 1 ? '' : 's'}`)));
+  };
+  if (live.length) { root.append(h('div', { class: 'section-title' }, 'Upcoming')); add(root, live.map(card)); }
+  if (past.length) { root.append(h('div', { class: 'section-title' }, 'Past')); add(root, past.map(card)); }
+  root.append(h('button', { class: 'btn primary fab', onclick: () => tripForm() }, icon('plus'), 'New trip'));
+  return root;
+}
+
+/* ---------- Trip form ---------- */
+function tripForm(existing) {
+  const t = existing ? { ...existing } : { id: uid(), name: '', dest: '', start: '', end: '', emoji: TRIP_EMOJI[0], color: TRIP_COLORS[S.trips.length % TRIP_COLORS.length], cur: '', bookings: [], checklist: [], info: [], notes: '' };
+  openSheet(existing ? 'Edit trip' : 'New trip', close => {
+    const name = h('input', { type: 'text', value: t.name, placeholder: 'e.g. Spring in Portugal', autocomplete: 'off' });
+    const dest = h('input', { type: 'text', value: t.dest, placeholder: 'e.g. Lisbon & Porto', autocomplete: 'off' });
+    const s = h('input', { type: 'date', value: t.start });
+    const e = h('input', { type: 'date', value: t.end });
+    const cur = h('select', null, h('option', { value: '' }, 'Not set'), CODES.map(c => h('option', { value: c, selected: t.cur === c }, `${c} — ${curName(c)}`)));
+    const emo = h('div', { class: 'emojis' });
+    const sw = h('div', { class: 'swatches' });
+    const drawPick = () => {
+      emo.replaceChildren(...TRIP_EMOJI.map(x => h('button', { type: 'button', 'aria-pressed': String(t.emoji === x), onclick: () => { t.emoji = x; drawPick(); } }, x)));
+      sw.replaceChildren(...TRIP_COLORS.map(c => h('button', { type: 'button', class: 'swatch', style: { background: c }, 'aria-label': 'Colour ' + c, 'aria-pressed': String(t.color === c), onclick: () => { t.color = c; drawPick(); } })));
+    };
+    drawPick();
+    const save = () => {
+      if (!name.value.trim()) { toast('Give the trip a name'); name.focus(); return; }
+      if (s.value && e.value && e.value < s.value) { toast('End date is before the start'); return; }
+      Object.assign(t, { name: name.value.trim(), dest: dest.value.trim(), start: s.value, end: e.value, cur: cur.value });
+      if (existing) Object.assign(existing, t); else S.trips.push(t);
+      commit(); close();
+      if (!existing) go('t-' + t.id);
+    };
+    if (!existing) setTimeout(() => name.focus(), 120);
+    return h('div', { class: 'form' },
+      field('Trip name', name), field('Destination', dest),
+      h('div', { class: 'two' }, field('Starts', s), field('Ends', e)),
+      field('Local currency', cur, 'Used for quick conversions on this trip'),
+      h('div', { class: 'field' }, h('span', null, 'Icon'), emo),
+      h('div', { class: 'field' }, h('span', null, 'Colour'), sw),
+      h('div', { class: 'sheet-foot' }, h('button', { class: 'btn grow', onclick: close }, 'Cancel'), h('button', { class: 'btn primary grow', onclick: save }, 'Save trip')));
+  });
+}
+
+/* ---------- Trip page ---------- */
+let tripTab = 'plan', tripTabFor = null;
+function viewTrip(id) {
+  const trip = findTrip(id);
+  if (!trip) { setTimeout(() => go('home')); return h('div'); }
+  if (tripTabFor !== id) { tripTab = 'plan'; tripTabFor = id; }
+  const st = tripStatus(trip);
+  const root = h('div');
+  root.append(h('div', { class: 'top' }, iconBtn('back', 'Back to trips', () => go('home')), h('div', { class: 'grow' }), offlinePill(), iconBtn('more', 'Trip menu', () => tripMenu(trip))));
+  root.append(h('div', { class: 'trip', style: { cursor: 'default' } },
+    h('div', { class: 'trip-band', style: { background: trip.color || TRIP_COLORS[0] } },
+      h('span', { class: 'emo' }, trip.emoji || '🧳'),
+      h('div', { class: 'grow' }, h('h3', null, trip.name), h('div', { class: 'sub' }, [trip.dest, fmtRange(trip.start, trip.end)].filter(Boolean).join(' · ')))),
+    h('div', { class: 'trip-foot' }, h('span', { class: 'chip ' + (st.hot ? 'hot' : 'soft') }, st.label),
+      h('span', { class: 'muted' }, `${trip.bookings.length} booking${trip.bookings.length === 1 ? '' : 's'}`))));
+  const tabs = [['plan', 'Plan'], ['bookings', 'Bookings'], ['checklist', 'Checklist'], ['info', 'Info']];
+  root.append(h('div', { class: 'seg', role: 'tablist' }, tabs.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': String(tripTab === k), onclick: () => { tripTab = k; render(); } }, l))));
+  const body = { plan: planTab, bookings: bookingsTab, checklist: checklistTab, info: infoTab }[tripTab](trip);
+  root.append(body);
+  if (tripTab === 'plan' || tripTab === 'bookings') root.append(h('button', { class: 'btn primary fab', onclick: () => bookingForm(trip) }, icon('plus'), 'Add booking'));
+  return root;
+}
+
+function planTab(trip) {
+  const root = h('div');
+  if (!trip.bookings.length) {
+    return h('div', { class: 'empty' }, h('div', { class: 'big' }, '🗓️'), h('h2', null, 'Nothing booked yet'),
+      h('p', null, 'Add flights, stays, trains and tours. They line up here day by day.'),
+      h('button', { class: 'btn primary', onclick: () => bookingForm(trip) }, icon('plus'), 'Add your first booking'));
+  }
+  const days = new Map(), undated = [];
+  const put = (d, x) => { if (!days.has(d)) days.set(d, []); days.get(d).push(x); };
+  for (const b of sortedBookings(trip)) {
+    if (!b.startDate) { undated.push(b); continue; }
+    put(b.startDate, { b, kind: 'start' });
+    const T = typeOf(b);
+    if (T.span && b.endDate && b.endDate > b.startDate) {
+      let d = addDays(b.startDate, 1), n = 2, guard = 0;
+      while (d < b.endDate && guard++ < 90) { put(d, { b, kind: 'during', night: n }); d = addDays(d, 1); n++; }
+      put(b.endDate, { b, kind: 'end' });
+    }
+  }
+  const today = todayYMD();
+  [...days.keys()].sort().forEach(d => {
+    const idx = trip.start ? diffDays(d, trip.start) + 1 : 0;
+    root.append(h('div', { class: 'day' + (d === today ? ' today' : '') }, h('h3', null, fmtDate(d, { weekday: 'long', month: 'short', day: 'numeric' })),
+      h('span', { class: 'dn' }, d === today ? 'Today' : (idx > 0 && trip.end && d <= trip.end ? `Day ${idx}` : ''))));
+    const ord = x => (x.kind === 'end' ? '0' : x.kind === 'during' ? '1' : '2') + (x.b.startTime || '99:99');
+    days.get(d).sort((x, y) => ord(x) < ord(y) ? -1 : ord(x) > ord(y) ? 1 : 0)
+      .forEach(x => root.append(ticket(x.b, trip, { kind: x.kind, night: x.night })));
+  });
+  if (undated.length) { root.append(h('div', { class: 'day' }, h('h3', null, 'No date yet'))); undated.forEach(b => root.append(ticket(b, trip))); }
+  return root;
+}
+
+function bookingsTab(trip) {
+  const root = h('div');
+  if (!trip.bookings.length) return planTab(trip);
+  const home = S.settings.home;
+  let total = 0, unpaid = 0, miss = false;
+  trip.bookings.forEach(b => {
+    if (!(b.cost > 0)) return;
+    const v = convert(b.cost, b.cur || home, home);
+    if (v == null) { miss = true; return; }
+    total += v; if (!b.paid) unpaid += v;
+  });
+  if (total > 0) root.append(h('div', { class: 'card' }, h('div', { class: 'grid3' },
+    h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Total'), h('b', null, fmtMoney(total, home))),
+    h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Paid'), h('b', null, fmtMoney(total - unpaid, home))),
+    h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Still to pay'), h('b', null, fmtMoney(unpaid, home)))),
+    h('div', { class: 'small muted', style: { marginTop: '8px' } }, `Converted to ${home} at your saved rates${miss ? ' (some items could not be converted)' : ''}.`)));
+  TYPE_ORDER.forEach(k => {
+    const list = sortedBookings(trip).filter(b => (TYPES[b.type] ? b.type : 'other') === k);
+    if (!list.length) return;
+    root.append(h('div', { class: 'section-title' }, `${TYPES[k].emoji} ${TYPES[k].label}s `, h('span', { class: 'muted small' }, list.length)));
+    list.forEach(b => root.append(ticket(b, trip, { showDate: true })));
+  });
+  return root;
+}
+
+function checklistTab(trip) {
+  const done = trip.checklist.filter(x => x.done).length, total = trip.checklist.length;
+  const root = h('div');
+  if (total) root.append(h('div', { class: 'small muted' }, `${done} of ${total} done`), h('div', { class: 'bar' }, h('div', { style: { width: (total ? done / total * 100 : 0) + '%' } })));
+  trip.checklist.forEach(it => root.append(h('div', { class: 'todo' + (it.done ? ' done' : '') },
+    h('input', { type: 'checkbox', checked: it.done, 'aria-label': it.text, onchange: ev => { it.done = ev.target.checked; commit(); } }),
+    h('span', { class: 'tx' }, it.text),
+    iconBtn('trash', 'Delete item', () => { trip.checklist = trip.checklist.filter(x => x !== it); commit(); }, 'plain'))));
+  const inp = h('input', { type: 'text', id: 'newtodo', placeholder: 'Add an item…', autocomplete: 'off' });
+  root.append(h('form', { class: 'row', style: { margin: '12px 0' }, onsubmit: ev => {
+    ev.preventDefault();
+    const v = inp.value.trim(); if (!v) return;
+    trip.checklist.push({ id: uid(), text: v, done: false }); commit();
+    const n = $('#newtodo'); if (n) n.focus();
+  } }, inp, h('button', { class: 'btn primary', type: 'submit' }, 'Add')));
+  const row = h('div', { class: 'row wrap' });
+  row.append(h('button', { class: 'btn sm', onclick: () => {
+    const have = new Set(trip.checklist.map(x => x.text));
+    STARTER.forEach(s => { if (!have.has(s)) trip.checklist.push({ id: uid(), text: s, done: false }); });
+    commit();
+  } }, 'Add starter list'));
+  if (done) row.append(h('button', { class: 'btn sm', onclick: () => { trip.checklist = trip.checklist.filter(x => !x.done); commit(); } }, 'Clear completed'));
+  root.append(row);
+  return root;
+}
+
+function infoTab(trip) {
+  const root = h('div');
+  root.append(h('p', { class: 'muted small', style: { marginTop: 0 } }, 'Policy numbers, emergency contacts, Wi-Fi passwords. Anything you may need with no signal.'));
+  trip.info.forEach(e => root.append(h('div', { class: 'card', role: 'button', tabindex: '0', onclick: () => infoForm(trip, e) },
+    h('div', { class: 'label' }, e.label),
+    h('div', { style: { whiteSpace: 'pre-wrap', wordBreak: 'break-word', margin: '3px 0 8px', fontSize: '17px' } }, e.value || '—'),
+    e.value ? copyBtn(e.value, 'Copy') : null)));
+  root.append(h('div', { class: 'label', style: { margin: '14px 0 8px' } }, 'Add'),
+    h('div', { class: 'row wrap', style: { marginBottom: '14px' } },
+      INFO_IDEAS.filter(x => !trip.info.some(e => e.label === x)).map(x => h('button', { class: 'chip', onclick: () => infoForm(trip, null, x) }, '+ ' + x)),
+      h('button', { class: 'chip on', onclick: () => infoForm(trip) }, '+ Custom')));
+  const notes = h('textarea', { placeholder: 'Free notes for this trip…', style: { minHeight: '140px' } });
+  notes.value = trip.notes || '';
+  let t; notes.addEventListener('input', () => { trip.notes = notes.value; clearTimeout(t); t = setTimeout(save, 400); });
+  root.append(h('div', { class: 'label', style: { margin: '10px 0 8px' } }, 'Notes'), notes);
+  return root;
+}
+function infoForm(trip, existing, label) {
+  const e = existing || { id: uid(), label: label || '', value: '' };
+  openSheet(existing ? 'Edit info' : 'Add info', close => {
+    const l = h('input', { type: 'text', value: e.label, placeholder: 'e.g. Travel insurance policy #' });
+    const v = h('textarea', { placeholder: 'Value' }); v.value = e.value;
+    setTimeout(() => (label ? v : l).focus(), 120);
+    return h('div', { class: 'form' }, field('Label', l), field('Details', v),
+      h('div', { class: 'sheet-foot' },
+        existing ? h('button', { class: 'btn danger', onclick: () => { trip.info = trip.info.filter(x => x !== existing); commit(); close(); } }, 'Delete') : null,
+        h('button', { class: 'btn primary grow', onclick: () => {
+          if (!l.value.trim()) { toast('Add a label'); return; }
+          e.label = l.value.trim(); e.value = v.value.trim();
+          if (!existing) trip.info.push(e);
+          commit(); close();
+        } }, 'Save')));
+  });
+}
+
+function tripMenu(trip) {
+  openSheet('Trip', close => h('div', { class: 'form' },
+    h('button', { class: 'btn block', onclick: () => { close(); tripForm(trip); } }, 'Edit trip details'),
+    h('button', { class: 'btn block', onclick: () => { close(); copyText(itineraryText(trip), 'Itinerary copied'); } }, icon('copy'), 'Copy itinerary as text'),
+    h('button', { class: 'btn block', onclick: () => { close(); if (trip.cur) curState.extra = trip.cur; toolTab = 'currency'; if (trip.cur && !S.settings.favs.includes(trip.cur) && trip.cur !== S.settings.home) { S.settings.favs.push(trip.cur); save(); } go('tools'); } }, 'Convert money'),
+    h('button', { class: 'btn block danger', onclick: async () => {
+      close();
+      if (await confirmDlg('Delete this trip?', `“${trip.name}” and its ${trip.bookings.length} booking(s) will be removed from this device.`, 'Delete trip', true)) {
+        S.trips = S.trips.filter(t => t !== trip); commit(); go('home'); toast('Trip deleted');
+      }
+    } }, icon('trash'), 'Delete trip')));
+}
+
+function itineraryText(trip) {
+  const L = [`${trip.emoji || ''} ${trip.name}${trip.dest ? ' — ' + trip.dest : ''}`.trim(), fmtRange(trip.start, trip.end), ''];
+  let last = null;
+  sortedBookings(trip).forEach(b => {
+    const T = typeOf(b);
+    if (b.startDate !== last) { if (last !== null) L.push(''); L.push(b.startDate ? fmtDate(b.startDate, { weekday: 'long', month: 'long', day: 'numeric' }) : 'No date yet'); last = b.startDate; }
+    L.push(`${T.emoji} ${fmtTime(b.startTime) ? fmtTime(b.startTime) + '  ' : ''}${b.title}${b.code ? '  [' + b.code + ']' : ''}`);
+    if (T.route && (b.from || b.to)) L.push(`    ${b.from || ''} → ${b.to || ''}`);
+    if (b.address) L.push('    ' + b.address.replace(/\n/g, ', '));
+    if (T.span && b.endDate && b.endDate > b.startDate) L.push(`    ${T.end}: ${fmtDate(b.endDate)}${b.endTime ? ' ' + fmtTime(b.endTime) : ''}`);
+  });
+  return L.join('\n');
+}
+
+/* ---------- Booking detail ---------- */
+function kvItem(label, value, acts) {
+  return h('div', null, h('div', { class: 'label' }, label), h('div', { class: 'v' }, value), acts && acts.length ? h('div', { class: 'acts' }, acts) : null);
+}
+function ext(url, label) { return h('a', { class: 'btn sm', href: url, target: '_blank', rel: 'noopener noreferrer' }, label); }
+
+function openBooking(tid, bid) {
+  const trip = findTrip(tid), b = trip && trip.bookings.find(x => x.id === bid);
+  if (!b) return;
+  const T = typeOf(b);
+  const longDate = s => fmtDate(s, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  openSheet(T.label, close => {
+    const out = [];
+    out.push(h('div', { class: 'hero' }, h('span', { class: 'emo' }, T.emoji),
+      h('div', null, h('h3', null, b.title), h('div', { class: 'muted' }, [b.provider, trip.name].filter(Boolean).join(' · ')))));
+    if (b.code) out.push(h('div', { class: 'bigcode' }, h('div', { class: 'code-label' }, 'Confirmation code'), h('span', { class: 'code' }, b.code),
+      h('div', { class: 'row', style: { justifyContent: 'center' } }, copyBtn(b.code, 'Copy', 'primary'),
+        h('button', { class: 'btn sm', onclick: () => showLarge(b, T) }, icon('expand'), 'Show large'))));
+    const kv = h('div', { class: 'kv' });
+    const when = [];
+    if (b.startDate || b.startTime) when.push(`${T.start}: ${b.startDate ? longDate(b.startDate) : ''}${b.startTime ? ' · ' + fmtTime(b.startTime) : ''}`);
+    if (T.end && (b.endDate || b.endTime)) when.push(`${T.end}: ${b.endDate ? longDate(b.endDate) : ''}${b.endTime ? ' · ' + fmtTime(b.endTime) : ''}`);
+    if (when.length) kv.append(kvItem('When', when.join('\n')));
+    if (T.route && (b.from || b.to)) kv.append(kvItem('Route', `${b.from || '…'} → ${b.to || '…'}`));
+    if (b.address) kv.append(kvItem('Address', b.address, [copyBtn(b.address, 'Copy address'), ext(mapsUrl(b.address), 'Open in Maps')]));
+    if (b.phone) kv.append(kvItem('Phone', b.phone, [ext('tel:' + b.phone.replace(/[^\d+]/g, ''), 'Call'), copyBtn(b.phone, 'Copy')]));
+    (b.links || []).forEach(l => {
+      const u = safeUrl(l.url); if (!u) return;
+      let host = ''; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { }
+      kv.append(kvItem(l.label || 'Link', host || u, [ext(u, 'Open'), copyBtn(u, 'Copy link')]));
+    });
+    if (b.cost > 0) {
+      const home = S.settings.home, cur = b.cur || home;
+      const conv = cur !== home ? convert(b.cost, cur, home) : null;
+      kv.append(kvItem('Cost', `${fmtMoney(b.cost, cur)}${conv != null ? `  ≈ ${fmtMoney(conv, home)}` : ''}${b.paid ? '  · Paid ✓' : '  · Not paid yet'}`));
+    }
+    if (b.notes) kv.append(kvItem('Notes', b.notes, [copyBtn(b.notes, 'Copy notes')]));
+    out.push(kv);
+    out.push(h('div', { class: 'row wrap' },
+      h('button', { class: 'btn primary grow', onclick: () => { close(); bookingForm(trip, b); } }, 'Edit'),
+      h('button', { class: 'btn', onclick: () => { close(); const c = JSON.parse(JSON.stringify(b)); c.id = uid(); c.created = Date.now(); c.title += ' (copy)'; trip.bookings.push(c); commit(); toast('Duplicated'); } }, 'Duplicate'),
+      h('button', { class: 'btn danger', 'aria-label': 'Delete booking', onclick: async () => {
+        if (await confirmDlg('Delete this booking?', b.title, 'Delete', true)) { trip.bookings = trip.bookings.filter(x => x !== b); commit(); close(); toast('Deleted'); }
+      } }, icon('trash'))));
+    return out;
+  });
+}
+function showLarge(b, T) {
+  let lock = null;
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => { }); } catch (e) { }
+  const el = h('div', { class: 'large', role: 'dialog', 'aria-label': 'Confirmation code', onclick: () => { el.remove(); try { lock && lock.release(); } catch (e) { } } },
+    h('div', { class: 't' }, `${T.emoji} ${b.title}`), h('div', { class: 'c' }, b.code), h('div', { class: 'h' }, 'Tap anywhere to close'));
+  $('#layer').append(el);
+}
+
+/* ---------- Paste a confirmation email ---------- */
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const NOT_CODE = new Set(['NUMBER', 'CONFIRMATION', 'BOOKING', 'RESERVATION', 'REFERENCE', 'DETAILS', 'ITINERARY', 'CONFIRMED', 'LOCATOR', 'TICKET']);
+function parseConfirmation(text) {
+  const out = { links: [], code: '', dates: [], title: '' };
+  const urls = [...new Set((text.match(/https?:\/\/[^\s<>"')\]]+/g) || []).map(u => u.replace(/[.,;:]+$/, '')))];
+  out.links = urls.slice(0, 5).map(u => { let host = ''; try { host = new URL(u).hostname.replace(/^www\./, ''); } catch (e) { } return { label: host || 'Link', url: u }; });
+  const re = /(confirmation|booking|reservation|reference|locator|PNR|itinerary|order)\s*(?:number|no\.?|code|id|#)?\s*[:#\-–]?\s*/gi;
+  let m;
+  while ((m = re.exec(text))) {
+    const t = /^([A-Z0-9][A-Z0-9-]{4,13})\b/.exec(text.slice(re.lastIndex, re.lastIndex + 24));
+    if (t && !NOT_CODE.has(t[1])) { out.code = t[1]; break; }
+  }
+  const found = new Set();
+  let r;
+  const iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/g;
+  while ((r = iso.exec(text))) found.add(`${r[1]}-${r[2]}-${r[3]}`);
+  const mdy = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/gi;
+  while ((r = mdy.exec(text))) found.add(`${r[3]}-${pad(MONTHS.indexOf(r[1].toLowerCase()) + 1)}-${pad(+r[2])}`);
+  const dmy = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?,?\s+(20\d{2})\b/gi;
+  while ((r = dmy.exec(text))) found.add(`${r[3]}-${pad(MONTHS.indexOf(r[2].toLowerCase()) + 1)}-${pad(+r[1])}`);
+  out.dates = [...found].sort();
+  const sub = /^\s*subject:\s*(.+)$/im.exec(text);
+  if (sub) out.title = sub[1].trim().slice(0, 90);
+  return out;
+}
+
+function guessType(text) {
+  const t = text.toLowerCase();
+  const score = { stay: /check-?in|check-?out|hotel|nights?\b|guests?\b|room\b/, flight: /flight|boarding|airline|departure gate|e-?ticket number|terminal/, train: /\btrain\b|\brail\b|\bbus\b|coach\b|platform/, car: /rental car|pick-?up|drop-?off|car hire|transfer/, food: /restaurant|table for|your reservation at|dinner|lunch/, activity: /tour\b|admission|tickets? for|excursion|museum/ };
+  let best = null, n = 0;
+  for (const [k, re] of Object.entries(score)) { const c = (t.match(new RegExp(re.source, 'g')) || []).length; if (c > n) { n = c; best = k; } }
+  return best;
+}
+
+/* ---------- Booking form ---------- */
+function bookingForm(trip, existing, preset) {
+  const isNew = !existing;
+  const b = existing ? JSON.parse(JSON.stringify(existing)) : Object.assign({
+    id: uid(), type: 'flight', title: '', provider: '', code: '', startDate: trip.start || '', startTime: '', endDate: '', endTime: '',
+    from: '', to: '', address: '', phone: '', links: [], cost: '', cur: trip.cur || S.settings.home, paid: false, notes: '', created: Date.now()
+  }, preset || {});
+  let costStr = b.cost === '' || b.cost == null ? '' : String(b.cost);
+  openSheet(isNew ? 'New booking' : 'Edit booking', close => {
+    const bind = (el, k) => { el.addEventListener('input', () => { b[k] = el.value; }); return el; };
+    const text = (k, ph, extra) => bind(h('input', Object.assign({ type: 'text', value: b[k] || '', placeholder: ph || '', autocomplete: 'off' }, extra || {})), k);
+    const area = (k, ph) => { const a = h('textarea', { placeholder: ph || '' }); a.value = b[k] || ''; return bind(a, k); };
+    const typeRow = h('div', { class: 'row wrap' });
+    const fields = h('div', { class: 'form' });
+    const linksBox = h('div', { class: 'form' });
+    const drawTypes = () => typeRow.replaceChildren(...TYPE_ORDER.map(k => h('button', { type: 'button', class: 'chip' + (b.type === k ? ' on' : ''), 'aria-pressed': String(b.type === k), onclick: () => { b.type = k; drawTypes(); draw(); } }, `${TYPES[k].emoji} ${TYPES[k].label}`)));
+    const drawLinks = () => linksBox.replaceChildren(
+      h('div', { class: 'label' }, 'Links'),
+      ...b.links.map((l, i) => h('div', { class: 'linkrow' },
+        h('input', { type: 'text', value: l.label, placeholder: 'Label', 'aria-label': 'Link label', oninput: ev => { l.label = ev.target.value; } }),
+        h('input', { type: 'url', value: l.url, placeholder: 'https://…', 'aria-label': 'Link address', autocapitalize: 'none', oninput: ev => { l.url = ev.target.value; } }),
+        iconBtn('close', 'Remove link', () => { b.links.splice(i, 1); drawLinks(); }, 'plain'))),
+      h('button', { class: 'btn sm', type: 'button', onclick: () => { b.links.push({ label: '', url: '' }); drawLinks(); } }, icon('plus'), 'Add link'));
+    function draw() {
+      const T = typeOf(b);
+      const cur = h('select', { 'aria-label': 'Currency', onchange: ev => { b.cur = ev.target.value; } }, CODES.map(c => h('option', { value: c, selected: (b.cur || S.settings.home) === c }, c)));
+      const cost = h('input', { type: 'text', inputmode: 'decimal', value: costStr, placeholder: '0.00', 'aria-label': 'Amount', oninput: ev => { costStr = ev.target.value; } });
+      const paid = h('input', { type: 'checkbox', checked: b.paid, onchange: ev => { b.paid = ev.target.checked; } });
+      fields.replaceChildren(
+        field('Title', text('title', T.ph)),
+        field(T.prov, text('provider', '')),
+        field('Confirmation code', text('code', 'e.g. K7QX2M', { class: 'mono', autocapitalize: 'characters', spellcheck: 'false' })),
+        h('div', { class: 'two' }, field(T.start + ' date', bind(h('input', { type: 'date', value: b.startDate }), 'startDate')), field('Time', bind(h('input', { type: 'time', value: b.startTime }), 'startTime'))),
+        T.end ? h('div', { class: 'two' }, field(T.end + ' date', bind(h('input', { type: 'date', value: b.endDate }), 'endDate')), field('Time', bind(h('input', { type: 'time', value: b.endTime }), 'endTime'))) : null,
+        T.route ? h('div', { class: 'two' }, field('From', text('from', 'City or airport')), field('To', text('to', 'City or airport'))) : null,
+        field('Address / location', area('address', 'Street, city. Saved as text so it works offline'), 'Maps links need a connection, the address text does not.'),
+        field('Phone', text('phone', '+351 …', { type: 'tel' })),
+        linksBox,
+        h('div', { class: 'field' }, h('span', null, 'Cost'), h('div', { class: 'two cost' }, cost, cur)),
+        h('label', { class: 'check' }, paid, 'Paid in full'),
+        field('Notes', area('notes', 'Seat numbers, check-in tips, door codes…')));
+    }
+    drawTypes(); drawLinks(); draw();
+
+    const pasteTa = h('textarea', { placeholder: 'Paste the email or booking text here…' });
+    const keep = h('input', { type: 'checkbox', checked: true });
+    const paste = isNew ? h('details', { class: 'paste' }, h('summary', null, '✨ Paste a confirmation email'),
+      h('p', { class: 'small muted', style: { margin: '8px 0 0' } }, 'Pulls out the code, links and dates. You review everything before saving.'), pasteTa,
+      h('label', { class: 'check' }, keep, 'Keep the full text in Notes (handy offline)'),
+      h('button', { class: 'btn sm primary', type: 'button', onclick: () => {
+        const txt = pasteTa.value.trim(); if (!txt) { toast('Paste some text first'); return; }
+        const p = parseConfirmation(txt);
+        const g = guessType(txt); if (g && !b.title) { b.type = g; drawTypes(); }
+        if (p.code && !b.code) b.code = p.code;
+        if (p.title && !b.title) b.title = p.title;
+        if (!b.title && (p.code || p.links.length)) b.title = typeOf(b).label + (b.code ? ' ' + b.code : '');
+        p.links.forEach(l => { if (!b.links.some(x => x.url === l.url)) b.links.push(l); });
+        if (p.dates[0] && !b.startDate) b.startDate = p.dates[0];
+        if (p.dates.length > 1 && !b.endDate && typeOf(b).end) b.endDate = p.dates[p.dates.length - 1];
+        if (keep.checked && !b.notes) b.notes = txt.slice(0, 4000);
+        drawLinks(); draw();
+        toast(p.code || p.links.length || p.dates.length ? 'Filled in what I could find' : 'Nothing recognisable found');
+      } }, 'Fill the form')) : null;
+
+    const saveBtn = h('button', { class: 'btn primary grow', onclick: () => {
+      if (!b.title.trim()) { toast('Add a title'); const t = fields.querySelector('input'); t && t.focus(); return; }
+      if (b.startDate && b.endDate && b.endDate < b.startDate) { toast('End date is before the start'); return; }
+      b.title = b.title.trim();
+      const amt = parseAmount(costStr); b.cost = amt == null ? '' : amt;
+      b.links = b.links.map(l => ({ label: (l.label || '').trim(), url: safeUrl(l.url) })).filter(l => l.url).map(l => { if (!l.label) { try { l.label = new URL(l.url).hostname.replace(/^www\./, ''); } catch (e) { l.label = 'Link'; } } return l; });
+      if (isNew) trip.bookings.push(b); else { const i = trip.bookings.findIndex(x => x.id === b.id); if (i >= 0) trip.bookings[i] = b; }
+      commit(); close(); toast('Saved');
+    } }, 'Save booking');
+    if (isNew) setTimeout(() => { const t = fields.querySelector('input'); t && t.focus(); }, 150);
+    return h('div', { class: 'form' }, paste, h('div', { class: 'field' }, h('span', null, 'Type'), typeRow), fields,
+      h('div', { class: 'sheet-foot' }, h('button', { class: 'btn grow', onclick: close }, 'Cancel'), saveBtn));
+  }, { tall: true });
+}
+
+/* ---------- Sample data ---------- */
+function sampleTrip() {
+  const mk = o => Object.assign({ id: uid(), provider: '', code: '', startDate: '', startTime: '', endDate: '', endTime: '', from: '', to: '', address: '', phone: '', links: [], cost: '', cur: 'EUR', paid: false, notes: '', created: Date.now() + Math.random() }, o);
+  return {
+    id: uid(), name: 'Lisbon & Porto (sample)', dest: 'Portugal', start: '2027-03-06', end: '2027-03-13', emoji: '🍷', color: '#7a4fa0', cur: 'EUR',
+    bookings: [
+      mk({ type: 'flight', title: 'TP 252 Toronto → Lisbon', provider: 'TAP Air Portugal', code: 'K7QX2M', startDate: '2027-03-06', startTime: '21:05', endDate: '2027-03-07', endTime: '09:20', from: 'YYZ', to: 'LIS', cost: 640, cur: 'CAD', paid: true, links: [{ label: 'Manage booking', url: 'https://example.com/manage' }], notes: 'Seats 24A / 24B. Carry-on only.' }),
+      mk({ type: 'stay', title: 'Casa do Largo', provider: 'Booking platform', code: 'HX-55920184', startDate: '2027-03-07', startTime: '15:00', endDate: '2027-03-10', endTime: '11:00', address: 'Rua das Flores 24\n1200-195 Lisboa, Portugal', phone: '+351 210 000 000', cost: 420, cur: 'EUR', paid: false, notes: 'Door code arrives the day before.', links: [{ label: 'Reservation', url: 'https://example.com/stay' }] }),
+      mk({ type: 'activity', title: 'Alfama food walking tour', provider: 'Local guide', code: 'TOUR-8841', startDate: '2027-03-08', startTime: '10:30', endTime: '13:30', address: 'Largo do Chafariz de Dentro, Lisboa', cost: 65, cur: 'EUR', paid: true }),
+      mk({ type: 'food', title: 'Dinner at Taberna da Rua', code: 'TDR2031', startDate: '2027-03-08', startTime: '20:00', address: 'Rua dos Remédios 12, Lisboa', phone: '+351 210 000 111' }),
+      mk({ type: 'train', title: 'Alfa Pendular Lisbon → Porto', provider: 'CP', code: '9HQ4WZ', startDate: '2027-03-10', startTime: '09:15', endDate: '2027-03-10', endTime: '11:50', from: 'Lisboa Santa Apolónia', to: 'Porto Campanhã', cost: 58, cur: 'EUR', paid: true, notes: 'Coach 3, seats 41 and 42.' }),
+      mk({ type: 'stay', title: 'Porto Riverside Flat', provider: 'Rental host', code: 'RB-3302918', startDate: '2027-03-10', startTime: '14:00', endDate: '2027-03-13', endTime: '10:00', address: 'Rua da Ribeira 8, 4050 Porto, Portugal', cost: 390, cur: 'EUR' }),
+      mk({ type: 'flight', title: 'TP 1941 Porto → Toronto', provider: 'TAP Air Portugal', code: 'P3N8RT', startDate: '2027-03-13', startTime: '12:40', endDate: '2027-03-13', endTime: '15:55', from: 'OPO', to: 'YYZ' })
+    ],
+    checklist: STARTER.slice(0, 4).map((t, i) => ({ id: uid(), text: t, done: i < 1 })),
+    info: [{ id: uid(), label: 'Travel insurance policy #', value: 'SAMPLE-POL-000123' }, { id: uid(), label: 'Local emergency number', value: '112' }],
+    notes: 'This is sample data. Delete the trip any time.'
+  };
+}
+
+/* ===== Wallet, tools, settings, router, boot ===== */
+let offlineReady = false;
+let memRoute = 'home', lastRoute = null;
+let tick = null;
+const clearTick = () => { if (tick) { clearInterval(tick); tick = null; } };
+
+/* ---------- Wallet ---------- */
+let walletQ = '', walletType = 'all';
+function viewWallet() {
+  const root = h('div');
+  root.append(h('div', { class: 'top' }, h('h1', null, 'Wallet'), offlinePill()));
+  const all = [];
+  S.trips.forEach(t => t.bookings.forEach(b => all.push({ t, b })));
+  if (!all.length) {
+    root.append(h('div', { class: 'empty' }, h('div', { class: 'big' }, '🎫'), h('h2', null, 'Every code in one place'),
+      h('p', null, 'Add bookings to a trip and all your confirmation codes show up here, searchable and ready for the check-in desk.')));
+    return root;
+  }
+  const q = h('input', { type: 'search', placeholder: 'Search codes, hotels, flights…', value: walletQ, 'aria-label': 'Search bookings', autocomplete: 'off' });
+  const chips = h('div', { class: 'chips' });
+  const list = h('div');
+  const today = todayYMD();
+  const draw = () => {
+    const types = ['all', ...TYPE_ORDER.filter(k => all.some(x => x.b.type === k))];
+    chips.replaceChildren(...types.map(k => h('button', { class: 'chip' + (walletType === k ? ' on' : ''), onclick: () => { walletType = k; draw(); } }, k === 'all' ? 'All' : `${TYPES[k].emoji} ${TYPES[k].label}`)));
+    const needle = walletQ.trim().toLowerCase();
+    let items = all.filter(x => (walletType === 'all' || x.b.type === walletType) &&
+      (!needle || [x.b.title, x.b.provider, x.b.code, x.b.address, x.b.notes, x.b.from, x.b.to, x.t.name].join(' ').toLowerCase().includes(needle)));
+    const up = items.filter(x => !x.b.startDate || x.b.startDate >= today).sort((a, c) => bkey(a.b).localeCompare(bkey(c.b)));
+    const past = items.filter(x => x.b.startDate && x.b.startDate < today).sort((a, c) => bkey(c.b).localeCompare(bkey(a.b)));
+    list.replaceChildren();
+    if (!items.length) list.append(h('div', { class: 'empty' }, 'Nothing matches.'));
+    up.forEach(x => list.append(ticket(x.b, x.t, { showTrip: true, showDate: true })));
+    if (past.length) { list.append(h('div', { class: 'section-title' }, 'Past')); past.forEach(x => list.append(ticket(x.b, x.t, { showTrip: true, showDate: true }))); }
+  };
+  q.addEventListener('input', () => { walletQ = q.value; draw(); });
+  root.append(q, h('div', { style: { height: '10px' } }), chips, list);
+  draw();
+  return root;
+}
+
+/* ---------- Tools ---------- */
+let toolTab = 'currency';
+const curState = { code: null, amt: '100', extra: null };
+function viewTools() {
+  const root = h('div');
+  root.append(h('div', { class: 'top' }, h('h1', null, 'Tools'), offlinePill()));
+  const tabs = [['currency', 'Currency'], ['time', 'Time'], ['tip', 'Tip & split']];
+  root.append(h('div', { class: 'seg', role: 'tablist' }, tabs.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': String(toolTab === k), onclick: () => { toolTab = k; render(); } }, l))));
+  root.append({ currency: currencyPane, time: timePane, tip: tipPane }[toolTab]());
+  return root;
+}
+const rateTxt = v => String(Number(v.toPrecision(4)));
+
+function currencyPane() {
+  const home = S.settings.home;
+  const rows = [home, ...S.settings.favs.filter(c => c !== home && BUILTIN.rates[c])];
+  if (!rows.includes(curState.code)) { curState.code = home; curState.amt = '100'; }
+  const inputs = {};
+  const root = h('div');
+  const upd = from => {
+    const a = parseAmount(inputs[from].value);
+    curState.code = from; curState.amt = inputs[from].value;
+    rows.forEach(c => { if (c !== from) { const v = a == null ? null : convert(a, from, c); inputs[c].value = v == null ? '' : plain(v, c); } });
+  };
+  root.append(h('div', { class: 'chips' }, [1, 5, 10, 20, 50, 100, 500, 1000].map(n => h('button', { class: 'chip', onclick: () => { inputs[curState.code].value = String(n); upd(curState.code); } }, String(n)))));
+  rows.forEach(c => {
+    const inp = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': `Amount in ${c}`, onfocus: e => e.target.select(), oninput: () => upd(c) });
+    inputs[c] = inp;
+    const r = convert(1, home, c);
+    const note = c === home
+      ? h('div', { class: 'cur-note' }, h('span', null, 'Home currency'), h('span'))
+      : h('div', { class: 'cur-note' }, h('span', null, `1 ${home} = ${r == null ? '?' : rateTxt(r)} ${c}${S.settings.custom[c] ? ' · your rate' : ''}`),
+        h('span', { class: 'row', style: { gap: '14px' } },
+          h('button', { onclick: () => rateForm(c) }, 'Edit rate'),
+          h('button', { onclick: () => { S.settings.favs = S.settings.favs.filter(x => x !== c); commit(); } }, 'Remove')));
+    root.append(h('div', { class: 'cur-row' + (c === home ? ' home' : '') },
+      h('div', null, h('div', { class: 'cur-code' }, c), h('div', { class: 'cur-name' }, curName(c))), inp, note));
+  });
+  inputs[curState.code].value = curState.amt;
+  upd(curState.code);
+  const avail = CODES.filter(c => !rows.includes(c));
+  const sel = h('select', { 'aria-label': 'Add a currency' }, h('option', { value: '' }, 'Add a currency…'), avail.map(c => h('option', { value: c }, `${c} — ${curName(c)}`)));
+  root.append(h('div', { class: 'row', style: { margin: '14px 0' } }, sel, h('button', { class: 'btn primary', onclick: () => { if (sel.value) { S.settings.favs.push(sel.value); commit(); } } }, 'Add')));
+  const status = S.rates ? `Live rates · ${new Date(S.rates.updated).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : `Built-in estimates (approx. ${BUILTIN.asOf})`;
+  root.append(h('div', { class: 'card' },
+    h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'label' }, 'Rates'), h('div', null, status)),
+      h('button', { class: 'btn sm', onclick: async () => { await refreshRates(true); } }, icon('refresh'), 'Refresh')),
+    h('p', { class: 'small muted', style: { margin: '8px 0 0' } }, MODE === 'claude'
+      ? "Live rates can't load inside Claude, so these are estimates. Tap “Edit rate” on any currency to enter the rate from your card or exchange booth."
+      : 'Rates refresh when you are online and stay saved for offline use. “Edit rate” lets you lock in your own card or exchange rate.')));
+  return root;
+}
+function rateForm(c) {
+  const home = S.settings.home;
+  openSheet(`${home} → ${c}`, close => {
+    const cur = convert(1, home, c);
+    const inp = h('input', { type: 'text', inputmode: 'decimal', value: cur == null ? '' : rateTxt(cur) });
+    setTimeout(() => { inp.focus(); inp.select(); }, 120);
+    return h('div', { class: 'form' },
+      field(`1 ${home} equals how many ${c}?`, inp, 'Use the rate your bank card or exchange desk gave you.'),
+      h('div', { class: 'sheet-foot' },
+        S.settings.custom[c] ? h('button', { class: 'btn', onclick: () => { delete S.settings.custom[c]; commit(); close(); } }, 'Use default') : null,
+        h('button', { class: 'btn primary grow', onclick: () => {
+          const x = parseAmount(inp.value);
+          if (!(x > 0)) { toast('Enter a number above zero'); return; }
+          S.settings.custom[c] = x * rateOf(home); commit(); close(); toast('Rate saved');
+        } }, 'Save rate')));
+  });
+}
+function onRatesChanged() { if (memRoute === 'tools') render(); }
+
+/* time zones */
+const QUICK_ZONES = [['Bangkok', 'Asia/Bangkok'], ['Lisbon', 'Europe/Lisbon'], ['Berlin', 'Europe/Berlin'], ['Brussels', 'Europe/Brussels'], ['London', 'Europe/London'], ['Tokyo', 'Asia/Tokyo'], ['New York', 'America/New_York'], ['Sydney', 'Australia/Sydney']];
+const zoneName = tz => tz.split('/').pop().replace(/_/g, ' ');
+function allZones() { try { if (Intl.supportedValuesOf) return Intl.supportedValuesOf('timeZone'); } catch (e) { } return QUICK_ZONES.map(z => z[1]); }
+function tzOffsetMin(tz, d) {
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const p = Object.fromEntries(f.formatToParts(d).map(x => [x.type, x.value]));
+  return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(d.getTime() / 1000) * 1000) / 60000);
+}
+function validTZ(tz) { try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch (e) { return false; } }
+function timePane() {
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  const zones = [{ tz: here, label: 'Here', here: true }, ...S.settings.clocks];
+  const root = h('div');
+  const rows = zones.map(z => {
+    const t = h('div', { class: 'ct' }), sub = h('div', { class: 'small muted' });
+    const el = h('div', { class: 'clock' }, h('div', { class: 'grow' }, h('div', { style: { fontWeight: 700, fontSize: '17px' } }, z.here ? `Here · ${zoneName(z.tz)}` : (z.label || zoneName(z.tz))), sub), t,
+      z.here ? null : iconBtn('close', 'Remove clock', () => { S.settings.clocks = S.settings.clocks.filter(x => x !== z); commit(); }, 'plain'));
+    root.append(el);
+    return () => {
+      const now = new Date();
+      t.textContent = now.toLocaleTimeString([], { timeZone: z.tz, hour: 'numeric', minute: '2-digit', hour12: !S.settings.h24 });
+      const diff = (tzOffsetMin(z.tz, now) - tzOffsetMin(here, now)) / 60;
+      const dTxt = z.here ? '' : diff === 0 ? 'Same time as here' : `${diff > 0 ? '+' : '−'}${Math.abs(diff) % 1 ? Math.abs(diff).toFixed(1) : Math.abs(diff)}h from here`;
+      sub.textContent = [now.toLocaleDateString([], { timeZone: z.tz, weekday: 'short', month: 'short', day: 'numeric' }), dTxt].filter(Boolean).join(' · ');
+    };
+  });
+  const update = () => rows.forEach(f => { try { f(); } catch (e) { } });
+  update(); tick = setInterval(update, 15000);
+  const dl = h('datalist', { id: 'zl' }, allZones().map(z => h('option', { value: z })));
+  const inp = h('input', { type: 'text', list: 'zl', placeholder: 'Search e.g. Asia/Bangkok', autocapitalize: 'none', autocomplete: 'off', 'aria-label': 'Add a time zone' });
+  const addZone = (tz, label) => {
+    if (!validTZ(tz)) { toast('Pick a zone like Europe/Lisbon'); return; }
+    if (S.settings.clocks.some(c => c.tz === tz) || tz === here) { toast('Already on the list'); return; }
+    S.settings.clocks.push({ tz, label: label || zoneName(tz) }); commit();
+  };
+  root.append(h('div', { class: 'section-title' }, 'Add a place'), h('div', { class: 'row' }, inp, dl, h('button', { class: 'btn primary', onclick: () => addZone(inp.value.trim()) }, 'Add')),
+    h('div', { class: 'chips', style: { marginTop: '10px', flexWrap: 'wrap' } }, QUICK_ZONES.map(([n, z]) => h('button', { class: 'chip', onclick: () => addZone(z, n) }, '+ ' + n))));
+  return root;
+}
+
+/* tip */
+const tipState = { bill: '', pct: 15, people: 1 };
+function tipPane() {
+  const root = h('div');
+  const tipOut = h('div', { class: 'big-num' }), totOut = h('div', { class: 'big-num' }), perOut = h('div', { class: 'big-num' });
+  const bill = h('input', { type: 'text', inputmode: 'decimal', placeholder: '0.00', value: tipState.bill, 'aria-label': 'Bill amount', style: { fontSize: '28px', fontWeight: '700' } });
+  const pctIn = h('input', { type: 'text', inputmode: 'decimal', value: String(tipState.pct), 'aria-label': 'Tip percent' });
+  const ppl = h('div', { class: 'big-num', style: { minWidth: '40px', textAlign: 'center' } });
+  const upd = () => {
+    const b = parseAmount(bill.value) || 0, p = parseAmount(pctIn.value) || 0;
+    tipState.bill = bill.value; tipState.pct = p;
+    const tip = b * p / 100, tot = b + tip, per = tot / tipState.people;
+    ppl.textContent = tipState.people;
+    tipOut.textContent = tip.toFixed(2); totOut.textContent = tot.toFixed(2); perOut.textContent = per.toFixed(2);
+  };
+  bill.addEventListener('input', upd); pctIn.addEventListener('input', upd);
+  root.append(field('Bill', bill), h('div', { class: 'chips', style: { margin: '12px 0 0' } }, [0, 5, 10, 15, 18, 20, 25].map(p => h('button', { class: 'chip', onclick: () => { pctIn.value = String(p); upd(); } }, p + '%'))),
+    h('div', { class: 'two' }, field('Tip %', pctIn),
+      h('div', { class: 'field' }, h('span', null, 'People'), h('div', { class: 'row', style: { justifyContent: 'space-between' } },
+        h('button', { class: 'icon-btn', 'aria-label': 'Fewer people', onclick: () => { tipState.people = Math.max(1, tipState.people - 1); upd(); } }, '−'), ppl,
+        h('button', { class: 'icon-btn', 'aria-label': 'More people', onclick: () => { tipState.people++; upd(); } }, '+')))),
+    h('div', { class: 'grid3', style: { marginTop: '16px' } }, h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Tip'), tipOut), h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Total'), totOut), h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Each'), perOut)),
+    h('p', { class: 'small muted' }, 'Tipping customs vary. Check the local norm, since some countries add service already.'));
+  upd();
+  return root;
+}
+
+/* ---------- Settings ---------- */
+function backupObj() { const d = JSON.parse(JSON.stringify(S)); delete d.rates; return { app: 'satchel', version: 1, exportedAt: new Date().toISOString(), data: d }; }
+function applyTheme() { const t = S.settings.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+async function importText(text) {
+  let o; try { o = JSON.parse(text); } catch (e) { toast("That isn't valid backup text"); return; }
+  if (!o || o.app !== 'satchel' || !o.data || !Array.isArray(o.data.trips)) { toast("That isn't a Satchel backup"); return; }
+  const n = o.data.trips.length;
+  const choice = await ask({ title: `Restore ${n} trip${n === 1 ? '' : 's'}?`, body: 'Replace swaps everything on this device for the backup. Merge adds the trips that are not here yet.',
+    buttons: [{ label: 'Merge with current trips', value: 'merge', kind: 'primary' }, { label: 'Replace everything', value: 'replace', kind: 'danger' }, { label: 'Cancel', value: null }] });
+  if (!choice) return;
+  const inc = migrate(o.data);
+  if (choice === 'replace') { const rates = S.rates; S = inc; S.rates = rates; }
+  else { const have = new Set(S.trips.map(t => t.id)); inc.trips.forEach(t => { if (!have.has(t.id)) S.trips.push(t); }); }
+  applyTheme(); commit(); toast('Restored');
+}
+function viewPrefs() {
+  const root = h('div');
+  root.append(h('div', { class: 'top' }, h('h1', null, 'Settings'), offlinePill()));
+
+  const offBody = MODE === 'pwa'
+    ? [h('div', null, offlineReady ? '✅ Installed for offline use. The app and your trips open with no signal.' : '⏳ Preparing your offline copy. Keep this open once while online.'),
+      h('p', { class: 'small muted', style: { margin: '8px 0 0' } }, 'iPhone: Safari → Share → Add to Home Screen. Android: Chrome menu → Install app.')]
+    : [h('div', null, "You're using Satchel inside Claude. Your trips are saved on this device, but the page itself needs a connection to open."),
+      h('p', { class: 'small muted', style: { margin: '8px 0 0' } }, 'For true no-signal use, install the standalone version to your home screen, and keep a backup copy below.')];
+  root.append(h('div', { class: 'card' }, h('div', { class: 'label' }, 'Offline'), h('div', { style: { margin: '4px 0 8px' } }, navigator.onLine ? '🟢 Connected right now' : '🟠 No connection right now'), ...offBody));
+
+  const home = h('select', { 'aria-label': 'Home currency', onchange: e => { S.settings.home = e.target.value; S.settings.favs = S.settings.favs.filter(c => c !== e.target.value); curState.code = null; commit(); } },
+    CODES.map(c => h('option', { value: c, selected: S.settings.home === c }, `${c} — ${curName(c)}`)));
+  const themeSeg = h('div', { class: 'seg', style: { margin: 0 } }, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => h('button', { 'aria-selected': String(S.settings.theme === k), onclick: () => { S.settings.theme = k; applyTheme(); commit(); } }, l)));
+  root.append(h('div', { class: 'card form' }, h('div', { class: 'label' }, 'Preferences'), field('Home currency', home), h('div', { class: 'field' }, h('span', null, 'Theme'), themeSeg),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: S.settings.h24, onchange: e => { S.settings.h24 = e.target.checked; commit(); } }), '24-hour time')));
+
+  const last = S.settings.lastBackup ? `Last backup: ${new Date(S.settings.lastBackup).toLocaleDateString()}` : 'No backup yet';
+  const paste = h('textarea', { placeholder: 'Or paste backup text here…', style: { minHeight: '90px', fontFamily: 'var(--mono)', fontSize: '12px' } });
+  const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'hide', onchange: async e => { const f = e.target.files[0]; if (f) importText(await f.text()); e.target.value = ''; } });
+  root.append(h('div', { class: 'card form' }, h('div', { class: 'label' }, 'Backup & restore'), h('div', { class: 'small muted' }, `${last}. Your data lives only on this device, so keep a copy somewhere safe (email it to yourself, or save it in Notes).`),
+    h('div', { class: 'row wrap' },
+      h('button', { class: 'btn primary', onclick: () => { S.settings.lastBackup = Date.now(); save(); copyText(JSON.stringify(backupObj()), 'Backup copied. Paste it into Notes or an email.'); } }, icon('copy'), 'Copy backup'),
+      MODE === 'pwa' ? h('button', { class: 'btn', onclick: () => {
+        try {
+          const blob = new Blob([JSON.stringify(backupObj(), null, 2)], { type: 'application/json' });
+          const a = h('a', { href: URL.createObjectURL(blob), download: `satchel-backup-${todayYMD()}.json` });
+          document.body.append(a); a.click(); a.remove();
+          S.settings.lastBackup = Date.now(); commit(); toast('Backup file saved');
+        } catch (e) { toast('Could not save a file. Use Copy backup'); }
+      } }, 'Download file') : null,
+      h('button', { class: 'btn', onclick: () => file.click() }, 'Restore from file'), file),
+    paste, h('button', { class: 'btn sm', onclick: () => { if (paste.value.trim()) importText(paste.value.trim()); else toast('Paste the backup text first'); } }, 'Restore from pasted text')));
+
+  root.append(h('div', { class: 'card form' }, h('div', { class: 'label' }, 'Data'),
+    h('button', { class: 'btn', onclick: () => { const t = sampleTrip(); S.trips.push(t); commit(); go('t-' + t.id); } }, 'Add a sample trip'),
+    h('button', { class: 'btn danger', onclick: async () => {
+      if (await confirmDlg('Erase everything?', 'All trips, bookings and settings on this device will be deleted. Make a backup first if you may want them.', 'Erase all data', true)) { S = fresh(); applyTheme(); commit(); toast('All data erased'); go('home'); }
+    } }, icon('trash'), 'Erase all data'),
+    h('div', { class: 'small muted' }, 'Satchel v1 · everything stays on your device.' + (storageOK ? '' : ' ⚠️ Saving is blocked in this browser.'))));
+  return root;
+}
+
+/* ---------- Router & boot ---------- */
+const readHash = () => { try { return location.hash.slice(1) || 'home'; } catch (e) { return 'home'; } };
+function go(name) {
+  const changed = memRoute !== name;
+  memRoute = name;
+  if (changed) { try { location.hash = name; } catch (e) { } }
+  window.scrollTo(0, 0);
+  render();
+}
+const NAV = [['home', 'Trips', 'trips'], ['wallet', 'Wallet', 'wallet'], ['tools', 'Tools', 'tools'], ['prefs', 'Settings', 'prefs']];
+function render() {
+  clearTick();
+  const y = window.scrollY, r = memRoute;
+  let view;
+  if (r.startsWith('t-')) view = viewTrip(r.slice(2));
+  else view = ({ home: viewHome, wallet: viewWallet, tools: viewTools, prefs: viewPrefs }[r] || viewHome)();
+  $('#view').replaceChildren(view);
+  document.querySelectorAll('#tabs button').forEach(b => { if (b.dataset.r === (r.startsWith('t-') ? 'home' : r)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (r === lastRoute) window.scrollTo(0, y);
+  lastRoute = r;
+  document.title = 'Satchel';
+}
+
+function boot() {
+  load(); applyTheme();
+  const tabs = $('#tabs');
+  NAV.forEach(([r, label, ic]) => tabs.append(h('button', { 'data-r': r, onclick: () => go(r) }, icon(ic), label)));
+  memRoute = readHash();
+  window.addEventListener('hashchange', () => { const r = readHash(); if (r !== memRoute) { memRoute = r; window.scrollTo(0, 0); render(); } });
+  window.addEventListener('online', () => { render(); if (MODE === 'pwa') refreshRates(false); });
+  window.addEventListener('offline', render);
+  render();
+  if (MODE === 'pwa') {
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { }
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => { });
+      navigator.serviceWorker.ready.then(() => { offlineReady = true; render(); }).catch(() => { });
+    }
+    setTimeout(() => { if (!S.rates || Date.now() - S.rates.updated > 12 * 36e5) refreshRates(false); }, 1500);
+  }
+}
+boot();
+
+})();
+</script>
+</body>
+</html>
