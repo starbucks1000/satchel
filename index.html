@@ -380,7 +380,20 @@ function migrate(d) {
   d = d && typeof d === 'object' ? d : {};
   d.settings = Object.assign(f.settings, d.settings || {});
   d.trips = Array.isArray(d.trips) ? d.trips : [];
-  d.trips.forEach(t => { t.bookings = t.bookings || []; t.checklist = t.checklist || []; t.info = t.info || []; t.notes = t.notes || ''; });
+  const seen = new Set(), sid = x => { let i = x && typeof x === 'string' ? x : uid(); while (seen.has(i)) i = uid(); seen.add(i); return i; };
+  const str = x => (x == null ? '' : String(x));
+  d.trips = d.trips.filter(t => t && typeof t === 'object');
+  d.trips.forEach((t, ti) => {
+    t.id = sid(t.id); t.name = str(t.name) || 'Trip'; t.dest = str(t.dest); t.start = str(t.start); t.end = str(t.end); t.emoji = str(t.emoji) || '🌴'; t.color = str(t.color) || '#0f6b6b'; t.cur = str(t.cur); t.notes = str(t.notes);
+    t.bookings = (Array.isArray(t.bookings) ? t.bookings : []).filter(b => b && typeof b === 'object').map((b, bi) => ({
+      id: sid(b.id), type: ['flight', 'stay', 'train', 'car', 'activity', 'food', 'other'].includes(b.type) ? b.type : 'other',
+      title: str(b.title) || 'Booking', provider: str(b.provider), code: str(b.code), startDate: str(b.startDate), startTime: str(b.startTime), endDate: str(b.endDate), endTime: str(b.endTime),
+      from: str(b.from), to: str(b.to), address: str(b.address), phone: str(b.phone),
+      links: (Array.isArray(b.links) ? b.links : []).filter(l => l && l.url).map(l => ({ label: str(l.label) || 'Link', url: str(l.url) })),
+      cost: b.cost === '' || b.cost == null || isNaN(Number(b.cost)) ? '' : Number(b.cost), cur: str(b.cur), paid: !!b.paid, notes: str(b.notes), created: Number(b.created) || (Date.now() + ti * 1000 + bi) }));
+    t.checklist = (Array.isArray(t.checklist) ? t.checklist : []).filter(c => c && c.text).map(c => ({ id: sid(c.id), text: str(c.text), done: !!c.done }));
+    t.info = (Array.isArray(t.info) ? t.info : []).filter(e => e && e.label).map(e => ({ id: sid(e.id), label: str(e.label), value: str(e.value) }));
+  });
   d.v = 1; d.rates = d.rates || null;
   return d;
 }
@@ -1187,6 +1200,7 @@ function tipPane() {
 }
 
 /* ---------- Settings ---------- */
+const AI_PROMPT = "I use a free offline travel app called Satchel. Please build a trip file for it from my travel confirmation emails.\n\nFirst, if I haven't said which trip, ask me for the destination and rough dates.\n\nSteps:\n1. Search my email (read only: do not send, delete, label or change anything) for confirmations for that trip: flights, hotels and stays, trains, car rentals, tours, event tickets, restaurant reservations.\n2. Tell me briefly what you found and what looks missing, duplicated or cancelled, then wait for my OK. If you can't access my email, tell me and I'll paste the confirmation emails instead.\n3. After my OK, reply with ONE JSON code block in the format below.\n\nRules:\n- Use only what is in my emails. Never guess. Use \"\" for anything unknown.\n- Dates are YYYY-MM-DD and times are 24-hour HH:MM, in the local time of that place.\n- Do NOT include passport or ID numbers, payment card numbers or ticket numbers. Booking and confirmation codes are fine (put them in \"code\").\n- Put useful extras in \"notes\": seat numbers, check-in times, cancellation deadlines, phone numbers, who the booking is under.\n- \"cost\" is a plain number and \"cur\" is a 3-letter currency code. Leave cost \"\" if unknown.\n- \"type\" must be one of: flight, stay, train, car, activity, food, other.\n- Every \"id\" must be a different short random string.\n- Add a short checklist of to-dos you notice (for example a cancellation deadline or a check-in to do) and useful info (for example an airline phone number).\n\nFormat:\n{\"app\":\"satchel\",\"version\":1,\"data\":{\"trips\":[{\"id\":\"\",\"name\":\"Thailand\",\"dest\":\"Bangkok and Chiang Mai\",\"start\":\"2027-01-01\",\"end\":\"2027-01-15\",\"emoji\":\"🌴\",\"cur\":\"THB\",\"bookings\":[{\"id\":\"\",\"type\":\"flight\",\"title\":\"AC65 Vancouver to Bangkok\",\"provider\":\"Air Canada\",\"code\":\"ABC123\",\"startDate\":\"2027-01-01\",\"startTime\":\"00:15\",\"endDate\":\"2027-01-02\",\"endTime\":\"06:30\",\"from\":\"YVR\",\"to\":\"BKK\",\"address\":\"\",\"phone\":\"\",\"links\":[{\"label\":\"Manage booking\",\"url\":\"https://example.com\"}],\"cost\":\"\",\"cur\":\"CAD\",\"paid\":false,\"notes\":\"Seats 31B and 31C\"}],\"checklist\":[{\"id\":\"\",\"text\":\"Online check-in\",\"done\":false}],\"info\":[{\"id\":\"\",\"label\":\"Airline phone\",\"value\":\"1 800 000 0000\"}],\"notes\":\"\"}]}}\n\nWhen you're done, tell me to save the JSON as a .json file (or copy it), then open Satchel, go to Settings, tap Restore from file (or paste it under Restore from pasted text) and choose Merge.";
 function backupObj() { const d = JSON.parse(JSON.stringify(S)); delete d.rates; return { app: 'satchel', version: 1, exportedAt: new Date().toISOString(), data: d }; }
 function applyTheme() { const t = S.settings.theme; if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 async function importText(text) {
@@ -1217,6 +1231,14 @@ function viewPrefs() {
   const themeSeg = h('div', { class: 'seg', style: { margin: 0 } }, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => h('button', { 'aria-selected': String(S.settings.theme === k), onclick: () => { S.settings.theme = k; applyTheme(); commit(); } }, l)));
   root.append(h('div', { class: 'card form' }, h('div', { class: 'label' }, 'Preferences'), field('Home currency', home), h('div', { class: 'field' }, h('span', null, 'Theme'), themeSeg),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: S.settings.h24, onchange: e => { S.settings.h24 = e.target.checked; commit(); } }), '24-hour time')));
+
+  root.append(h('div', { class: 'card form' }, h('div', { class: 'label' }, 'Import with AI'),
+    h('div', { class: 'small muted' }, 'Let an AI assistant that can read your email (Claude with Gmail connected, Gemini, ChatGPT) find your confirmations and build a trip file for you. Your email never touches Satchel.'),
+    h('ol', { class: 'small', style: { margin: '6px 0 0', paddingLeft: '18px', lineHeight: '1.5' } },
+      h('li', null, 'Tap Copy AI prompt below.'), h('li', null, 'Paste it into your assistant and tell it which trip.'),
+      h('li', null, 'Save the JSON it gives you as a .json file, or copy it.'), h('li', null, 'Come back here: Restore from file (or paste it) and choose Merge.')),
+    h('button', { class: 'btn primary', onclick: () => copyText(AI_PROMPT, 'AI prompt copied. Paste it into your assistant.') }, icon('copy'), 'Copy AI prompt'),
+    h('div', { class: 'small muted' }, 'Check what it found before you rely on it. Assistants can miss or misread a booking.')));
 
   const last = S.settings.lastBackup ? `Last backup: ${new Date(S.settings.lastBackup).toLocaleDateString()}` : 'No backup yet';
   const paste = h('textarea', { placeholder: 'Or paste backup text here…', style: { minHeight: '90px', fontFamily: 'var(--mono)', fontSize: '12px' } });
