@@ -1,6 +1,6 @@
 {
-  "name": "Satchel",
-  "short_name": "Satchel",
+  "name": "Jetsetta",
+  "short_name": "Jetsetta",
   "description": "Trips, bookings and confirmation codes that work offline.",
   "start_url": "./",
   "scope": "./",
