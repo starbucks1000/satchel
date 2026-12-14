@@ -236,6 +236,84 @@ details.paste textarea{margin-top:10px;min-height:110px}
 .wl-dots span{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .2s,background .2s}
 .wl-dots span.on{width:22px;background:var(--accent)}
 
+/* thai phrases */
+:root{--thai:'Thonburi','Sukhumvit Set','Noto Sans Thai','Sarabun',Tahoma,var(--sans)}
+.th-stats{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.th-lang{font-family:var(--thai);font-weight:700;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:15px}
+.th-note{background:var(--coral-soft);border-color:transparent;color:var(--ink)}
+.th-script{font-family:var(--thai);font-weight:700;line-height:1.5}
+.th-rom{color:var(--accent);font-weight:600}
+.th-scene{position:relative;display:grid;place-items:center;overflow:hidden;--f:3.4rem;border-radius:14px}
+.th-scene .e1{font-size:var(--f);line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))}
+.th-scene .e2{position:absolute;right:10%;bottom:8%;font-size:calc(var(--f)*.5);line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))}
+.th-scene.big{--f:clamp(4.5rem,22vw,6.5rem);border-radius:0}
+.th-scene.sm{--f:1.5rem;width:48px;height:48px;flex:none;border-radius:12px}
+.th-stage{position:relative;height:min(45dvh,420px);margin:4px 0 0}
+.th-card{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;width:min(100%,420px);background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:var(--shadow);will-change:transform}
+.th-card.back{transform:scale(.95) translateY(12px);filter:brightness(.94);pointer-events:none}
+.th-card .th-scene{flex:1 1 40%;min-height:110px}
+.th-body{padding:12px 16px 14px;display:grid;gap:4px}
+.th-en{font-family:var(--serif);font-weight:700;font-size:23px;line-height:1.2}
+.th-reveal{min-height:112px;display:flex;flex-direction:column}
+.th-hintline{margin:auto 0;color:var(--muted);font-size:14px}
+.th-answer{display:none;flex-direction:column;gap:1px}
+.th-card.rev .th-answer{display:flex}
+.th-card.rev .th-hintline{display:none}
+.th-card .th-script{font-size:30px}
+.th-card .th-rom{font-size:17px}
+.th-stamp{position:absolute;top:18px;padding:3px 12px;border:4px solid;border-radius:12px;font-family:var(--serif);font-weight:800;font-size:22px;opacity:0;pointer-events:none;background:rgba(255,253,248,.8)}
+.th-stamp.ok{left:16px;color:var(--ok);transform:rotate(-12deg)}
+.th-stamp.no{right:16px;color:var(--coral);transform:rotate(12deg)}
+.th-ctl{display:flex;justify-content:center;align-items:center;gap:20px;padding:14px 0 4px}
+.th-round{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);padding:0}
+.th-round svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.th-round.no{color:var(--coral);border:3px solid var(--coral)}
+.th-round.ok{color:var(--ok);border:3px solid var(--ok)}
+.th-round.mid{width:48px;height:48px;color:var(--ink)}
+.th-round:active{transform:scale(.93)}
+.th-spk{padding:0;overflow:hidden}
+.th-spk .th-scene{height:124px;border-radius:0}
+.th-spk .in{padding:12px 16px 14px;display:grid;gap:2px;justify-items:start}
+.th-spk .th-script{font-size:32px}
+.th-spk .th-rom{font-size:19px}
+.th-mic{width:80px;height:80px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;border:0;padding:0;margin:14px auto 4px}
+.th-mic svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.th-mic.on{animation:thpulse 1.2s ease-out infinite}
+@keyframes thpulse{0%{box-shadow:0 0 0 0 rgba(217,73,44,.5)}100%{box-shadow:0 0 0 24px rgba(217,73,44,0)}}
+.th-heard{font-family:var(--thai);font-size:18px;word-break:break-word}
+.th-meter{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:10px 0 0}
+.th-meter i{display:block;height:100%;width:0;border-radius:99px;background:var(--coral);transition:width .4s}
+.th-prompt{padding:14px 16px;display:grid;gap:2px;justify-items:start}
+.th-prompt .th-script{font-size:30px}
+.th-prompt .th-rom{font-size:17px}
+.th-prompt .th-scene{width:100%;height:150px;margin-bottom:8px}
+.th-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.th-tile{aspect-ratio:1/1;border-radius:20px;overflow:hidden;position:relative;border:0;padding:0;box-shadow:inset 0 0 0 4px transparent}
+.th-tile .th-scene{position:absolute;inset:0;border-radius:0;--f:clamp(3.4rem,17vw,5rem)}
+.th-tile::after,.th-opt::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 0 transparent;pointer-events:none;transition:box-shadow .15s}
+.th-tile.ok::after{box-shadow:inset 0 0 0 5px var(--ok)}
+.th-tile.bad::after{box-shadow:inset 0 0 0 5px var(--coral)}
+.th-tile.bad{animation:thshake .35s}
+.th-tile.dim{opacity:.45}
+@keyframes thshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.th-opts{display:grid;gap:10px}
+.th-opt{position:relative;text-align:left;display:grid;gap:0;padding:12px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.th-opt .th-script{font-size:21px}
+.th-opt .th-rom{font-size:15px}
+.th-opt.ok::after{box-shadow:inset 0 0 0 3px var(--ok)}
+.th-opt.bad::after{box-shadow:inset 0 0 0 3px var(--coral)}
+.th-feed{margin:12px 0 0;min-height:24px;font-weight:700}
+.th-feed.ok{color:var(--ok)}
+.th-feed.bad{color:var(--coral)}
+.th-final{text-align:center;padding:26px 10px;display:grid;gap:8px;justify-items:center}
+.th-final .num{font-family:var(--serif);font-weight:800;font-size:56px;line-height:1}
+.th-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px;border-radius:16px;background:var(--surface);border:1px solid var(--line);margin:0 0 8px}
+.th-item .tx{flex:1;min-width:0;display:grid}
+.th-item .en{font-weight:700}
+.th-item .th-script{font-size:17px}
+.th-item .th-rom{font-size:14px}
+.th-item .ck{color:var(--ok);font-weight:800;padding-right:6px}
+
 </style>
 </head>
 <body>
@@ -396,11 +474,13 @@ async function refreshRates(manual) {
 let S;
 let storageOK = true;
 const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
-const fresh = () => ({ v: 1, settings: { home: 'CAD', theme: 'auto', h24: false, favs: ['USD', 'EUR', 'THB'], clocks: [], custom: {}, lastBackup: 0, nudgeUntil: 0, noticeSeen: false, welcomeSeen: false }, rates: null, trips: [] });
+const fresh = () => ({ v: 1, settings: { home: 'CAD', theme: 'auto', h24: false, favs: ['USD', 'EUR', 'THB'], clocks: [], custom: {}, lastBackup: 0, nudgeUntil: 0, noticeSeen: false, welcomeSeen: false, thai: { g: 'm', learned: [], xp: 0 } }, rates: null, trips: [] });
 function migrate(d) {
   const f = fresh();
   d = d && typeof d === 'object' ? d : {};
   d.settings = Object.assign(f.settings, d.settings || {});
+  { const t = d.settings.thai && typeof d.settings.thai === 'object' ? d.settings.thai : {};
+    d.settings.thai = { g: t.g === 'f' ? 'f' : 'm', learned: Array.isArray(t.learned) ? t.learned.filter(x => typeof x === 'string').slice(0, 200) : [], xp: Number(t.xp) > 0 ? Math.floor(Number(t.xp)) : 0 }; }
   d.trips = Array.isArray(d.trips) ? d.trips : [];
   const seen = new Set(), sid = x => { let i = x && typeof x === 'string' ? x : uid(); while (seen.has(i)) i = uid(); seen.add(i); return i; };
   const str = x => (x == null ? '' : String(x));
@@ -1088,9 +1168,9 @@ const curState = { code: null, amt: '100', extra: null };
 function viewTools() {
   const root = h('div');
   root.append(h('div', { class: 'top' }, h('h1', null, 'Tools'), offlinePill()));
-  const tabs = [['currency', 'Currency'], ['time', 'Time'], ['tip', 'Tip & split']];
+  const tabs = [['currency', 'Currency'], ['time', 'Time'], ['tip', 'Tip & split'], ['thai', 'Thai']];
   root.append(h('div', { class: 'seg', role: 'tablist' }, tabs.map(([k, l]) => h('button', { role: 'tab', 'aria-selected': String(toolTab === k), onclick: () => { toolTab = k; render(); } }, l))));
-  root.append({ currency: currencyPane, time: timePane, tip: tipPane }[toolTab]());
+  root.append({ currency: currencyPane, time: timePane, tip: tipPane, thai: thaiPane }[toolTab]());
   return root;
 }
 const rateTxt = v => String(Number(v.toPrecision(4)));
@@ -1218,6 +1298,321 @@ function tipPane() {
     h('div', { class: 'grid3', style: { marginTop: '16px' } }, h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Tip'), tipOut), h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Total'), totOut), h('div', { class: 'stat' }, h('span', { class: 'label' }, 'Each'), perOut)),
     h('p', { class: 'small muted' }, 'Tipping customs vary. Check the local norm, since some countries add service already.'));
   upd();
+  return root;
+}
+
+/* ---------- Thai phrases ---------- */
+const TH_CAT = {
+  greet: ['Greetings', '#ff8a5b', '#ffd166'],
+  polite: ['Politeness', '#ff6f91', '#ffb199'],
+  money: ['Money and bills', '#2fbf8f', '#1b8f9a'],
+  places: ['Getting around', '#5b8cff', '#7ad7f0'],
+  food: ['Food and drink', '#ff7b54', '#ffb32b'],
+  help: ['Getting help', '#ff4b6e', '#8a4bff']
+};
+// th / ro use {p} for the polite ending (ครับ for men, ค่ะ or คะ for women). q marks questions (women use คะ).
+const TH_PH = [
+  { id: 'hello', c: 'greet', en: 'Hello', th: 'สวัสดี{p}', ro: 'sà-wàt-dee {p}', e: ['🙏', '🌺'], n: 'Works at any time of day. Add a small wai: palms together, slight bow.' },
+  { id: 'morning', c: 'greet', en: 'Good morning', th: 'สวัสดีตอนเช้า{p}', ro: 'sà-wàt-dee dtawn-cháao {p}', e: ['🌅', '☕'], n: 'Locals mostly say plain sà-wàt-dee, but this is understood everywhere.' },
+  { id: 'afternoon', c: 'greet', en: 'Good afternoon', th: 'สวัสดีตอนบ่าย{p}', ro: 'sà-wàt-dee dtawn-bàai {p}', e: ['☀️', '🌴'], n: 'Plain sà-wàt-dee works too.' },
+  { id: 'evening', c: 'greet', en: 'Good evening', th: 'สวัสดีตอนเย็น{p}', ro: 'sà-wàt-dee dtawn-yen {p}', e: ['🌆', '🍸'], n: 'Plain sà-wàt-dee works too.' },
+  { id: 'night', c: 'greet', en: 'Good night', th: 'ฝันดี{p}', ro: 'fǎn dee {p}', e: ['🌙', '😴'], n: 'Means sweet dreams. Say it when someone heads to bed.' },
+  { id: 'bye', c: 'greet', en: 'Goodbye', th: 'ลาก่อน{p}', ro: 'laa gàwn {p}', e: ['👋', '🛺'], n: 'Many people simply say sà-wàt-dee again when parting.' },
+  { id: 'meet', c: 'greet', en: 'Nice to meet you', th: 'ยินดีที่ได้รู้จัก{p}', ro: 'yin-dee thîi dâi rúu-jàk {p}', e: ['🤝', '😊'], n: 'Good for hosts, guides and new friends.' },
+  { id: 'thanks', c: 'polite', en: 'Thank you', th: 'ขอบคุณ{p}', ro: 'khàwp-khun {p}', e: ['🎁', '😊'], n: 'Say it often. Add a small wai for a host or server.' },
+  { id: 'welcome', c: 'polite', en: 'No problem / You are welcome', th: 'ไม่เป็นไร{p}', ro: 'mâi bpen rai {p}', e: ['🏝️', '😎'], n: 'The all-purpose Thai shrug: no worries, it is fine.' },
+  { id: 'please', c: 'polite', en: 'Please (may I have…)', th: 'ขอ…หน่อย{p}', say: 'ขอน้ำหน่อย{p}', ro: 'khǎw … nòi {p}', e: ['🤲', '🥥'], n: 'Fill the gap with what you want. khǎw náam nòi = water, please.' },
+  { id: 'sorry', c: 'polite', en: 'Excuse me / Sorry', th: 'ขอโทษ{p}', ro: 'khǎw-thôot {p}', e: ['🙇', '💦'], n: 'Also how you politely get someone’s attention.' },
+  { id: 'yes', c: 'polite', en: 'Yes', th: 'ใช่{p}', ro: 'châi {p}', e: ['👍', '✅'], n: 'Saying just khráp or khâ on its own also means yes.' },
+  { id: 'no', c: 'polite', en: 'No', th: 'ไม่ใช่{p}', ro: 'mâi châi {p}', e: ['👎', '❌'], n: 'mâi + a word makes it negative. mâi phèt = not spicy.' },
+  { id: 'nothanks', c: 'polite', en: 'No, thank you', th: 'ไม่เอา ขอบคุณ{p}', ro: 'mâi ao, khàwp-khun {p}', e: ['🙅', '🛍️'], n: 'Firm and friendly for street sellers and tuk-tuk drivers.' },
+  { id: 'howmuch', c: 'money', q: 1, en: 'How much?', th: 'เท่าไหร่{p}', ro: 'thâo-rài {p}', e: ['🏷️', '💰'], n: 'Point at the item and say this.' },
+  { id: 'expensive', c: 'money', en: 'Too much! (too expensive)', th: 'แพงไป{p}', ro: 'phaeng bpai {p}', e: ['😱', '💸'], n: 'Say it with a smile when bargaining at a market.' },
+  { id: 'discount', c: 'money', q: 1, en: 'Can you lower the price?', th: 'ลดหน่อยได้ไหม{p}', ro: 'lót nòi dâi mǎi {p}', e: ['✂️', '🏷️'], n: 'For markets and tuk-tuks. Not for shops with price tags.' },
+  { id: 'check', c: 'money', en: 'Check, please', th: 'เช็คบิลหน่อย{p}', ro: 'chék-bin nòi {p}', e: ['🧾', '💳'], n: 'Works in nearly every restaurant.' },
+  { id: 'bathroom', c: 'places', q: 1, en: 'Where is the bathroom?', th: 'ห้องน้ำอยู่ที่ไหน{p}', ro: 'hâwng-náam yùu thîi-nǎi {p}', e: ['🚻', '🚽'], n: 'Literally “water room”.' },
+  { id: 'stop', c: 'places', en: 'Stop here', th: 'จอดตรงนี้{p}', ro: 'jàwt dtrong níi {p}', e: ['🚕', '🛑'], n: 'For taxis and songthaews when you want to get out.' },
+  { id: 'juice', c: 'food', en: 'Juice', th: 'น้ำผลไม้', ro: 'náam phǒn-lá-máai', e: ['🧃', '🍊'], n: 'Orange juice is náam sôm (น้ำส้ม).' },
+  { id: 'water', c: 'food', en: 'Drinking water', th: 'น้ำเปล่า', ro: 'náam bplàao', e: ['🚰', '💧'], n: 'Ask for náam bplàao to get plain drinking water.' },
+  { id: 'beer', c: 'food', en: 'Beer', th: 'เบียร์', ro: 'bia', e: ['🍺'], n: 'Sounds like “bee-ah”.' },
+  { id: 'cheers', c: 'food', en: 'Cheers!', th: 'ไชโย', ro: 'chai-yoh', e: ['🥂', '🎉'], n: 'Clink glasses and say it before the first sip.' },
+  { id: 'delicious', c: 'food', en: 'Delicious!', th: 'อร่อย{p}', ro: 'à-ròi {p}', e: ['😋', '🍜'], n: 'Say à-ròi mâak (อร่อยมาก) for “very delicious”. Cooks love it.' },
+  { id: 'notspicy', c: 'food', en: 'Not spicy', th: 'ไม่เผ็ด{p}', ro: 'mâi phèt {p}', e: ['🌶️', '🚫'], n: 'Say phèt nít-nòi for “a little spicy”.' },
+  { id: 'understand', c: 'help', en: 'I don’t understand', th: 'ไม่เข้าใจ{p}', ro: 'mâi khâo-jai {p}', e: ['🤷', '❓'], n: 'Handy after any long answer.' },
+  { id: 'english', c: 'help', q: 1, en: 'Do you speak English?', th: 'พูดภาษาอังกฤษได้ไหม{p}', ro: 'phûut paa-sǎa ang-grìt dâi mǎi {p}', e: ['🗣️', '💬'], n: 'Smile and start with sà-wàt-dee first.' },
+  { id: 'help', c: 'help', en: 'Help!', th: 'ช่วยด้วย', ro: 'chûai dûai', e: ['🆘', '🚨'], n: 'Shout it in an emergency. Tourist Police: 1155.' }
+];
+const thById = Object.fromEntries(TH_PH.map(p => [p.id, p]));
+const thSt = () => S.settings.thai;
+const thLearnedN = () => thSt().learned.filter(i => thById[i]).length;
+const thPart = p => thSt().g === 'f' ? (p.q ? ['คะ', 'khá'] : ['ค่ะ', 'khâ']) : ['ครับ', 'khráp'];
+const thText = p => p.th.replace('{p}', thPart(p)[0]);
+const thRom = p => p.ro.replace('{p}', thPart(p)[1]);
+const thSay = p => (p.say || p.th).replace('{p}', thPart(p)[0]);
+const thShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const thClamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const TH_SPEAKER = '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6"/>';
+const thIcon = (paths) => { const s = document.createElement('span'); s.style.display = 'contents'; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>'; return s; }; // static markup only
+
+function thScene(p, cls, bg) {
+  const g = bg || `linear-gradient(150deg,${TH_CAT[p.c][1]},${TH_CAT[p.c][2]})`;
+  return h('div', { class: 'th-scene ' + (cls || ''), style: { background: g }, 'aria-hidden': 'true' },
+    h('span', { class: 'e1' }, p.e[0]), p.e[1] ? h('span', { class: 'e2' }, p.e[1]) : null);
+}
+
+/* voice: uses the Thai voice already on the phone, so it also works with no signal */
+let thVoice = null, thNoteEl = null;
+function thLoadVoices() {
+  try { thVoice = speechSynthesis.getVoices().find(v => /^th/i.test(v.lang)) || null; } catch (e) { }
+  if (thNoteEl) thNoteEl.classList.toggle('hide', !!thVoice);
+}
+try { thLoadVoices(); speechSynthesis.addEventListener('voiceschanged', thLoadVoices); } catch (e) { }
+function thHear(p, slow) {
+  if (!('speechSynthesis' in window)) { toast('This browser cannot speak out loud.'); return; }
+  if (!thVoice) thLoadVoices();
+  if (!thVoice) { toast('No Thai voice on this phone yet. See the note at the top.'); return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(thSay(p));
+    u.voice = thVoice; u.lang = thVoice.lang; u.rate = slow ? 0.55 : 0.85;
+    speechSynthesis.speak(u);
+  } catch (e) { toast('Could not play the audio.'); }
+}
+
+/* scoring for the mic check */
+const thNormTh = s => s.replace(/[่-์]/g, '').replace(/[\s.,!?…'"“”]/g, '').replace(/(ครับ|ค่ะ|คะ|นะ)$/, '');
+const thNormLa = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+function thLev(a, b) {
+  const m = a.length, n = b.length; const d = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { let prev = d[0]; d[0] = i; for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return d[n];
+}
+const thSim = (a, b) => (!a || !b) ? 0 : 1 - thLev(a, b) / Math.max(a.length, b.length);
+function thScore(heard, p) {
+  const t = thNormTh(thSay(p)), r = thNormLa(thRom(p).replace(/\s(khráp|khâ|khá)$/, ''));
+  return Math.max(thSim(thNormTh(heard), t), thSim(thNormLa(heard), r));
+}
+
+/* shared state, so a redraw never loses your place */
+const thUI = { mode: 'swipe', queue: null, rev: null, busy: false, spkOrder: null, spkI: 0, rec: null, m: { mode: 'p2pic', hint: true, qs: [], i: 0, score: 0 } };
+function thStopRec() { const r = thUI.rec; if (r) { thUI.rec = null; r.onend = r.onerror = r.onresult = null; try { r.abort(); } catch (e) { } } }
+function thAddXP(n) { thSt().xp += n; save(); }
+
+function thaiPane() {
+  thStopRec();
+  const root = h('div');
+  root.append(h('div', { class: 'th-stats' },
+    h('span', { class: 'chip soft' }, `${thLearnedN()}/${TH_PH.length} learned`),
+    h('span', { class: 'chip' }, `${thSt().xp} XP`),
+    h('span', { class: 'grow' }),
+    h('button', { class: 'th-lang', 'aria-label': thSt().g === 'f' ? 'Polite ending: khâ, for women. Tap to switch.' : 'Polite ending: khráp, for men. Tap to switch.',
+      onclick: () => { thSt().g = thSt().g === 'f' ? 'm' : 'f'; save(); render(); toast(thSt().g === 'f' ? 'Using khâ / khá (women)' : 'Using khráp (men)'); } }, thSt().g === 'f' ? 'ค่ะ' : 'ครับ')));
+  thNoteEl = h('div', { class: 'card th-note small' + (thVoice ? ' hide' : '') },
+    h('b', null, 'Get the Thai voice first. '), 'On iPhone: Settings → Accessibility → Read & Speak → Voices → Thai, then download a voice (older iOS: Spoken Content). Do it once while online and the audio works offline.');
+  root.append(thNoteEl);
+  const modes = [['swipe', 'Swipe'], ['speak', 'Speak'], ['match', 'Match'], ['book', 'Phrasebook']];
+  root.append(h('div', { class: 'chips', role: 'tablist' }, modes.map(([k, l]) =>
+    h('button', { class: 'chip' + (thUI.mode === k ? ' on' : ''), role: 'tab', 'aria-selected': String(thUI.mode === k), onclick: () => { thUI.mode = k; render(); } }, l))));
+  root.append({ swipe: thSwipe, speak: thSpeak, match: thMatch, book: thBook }[thUI.mode]());
+  return root;
+}
+
+/* ---- swipe ---- */
+function thQ() { if (!thUI.queue) thUI.queue = thShuffle(TH_PH.map(p => p.id).filter(i => !thSt().learned.includes(i))); return thUI.queue; }
+function thCard(p, back) {
+  return h('div', { class: 'th-card' + (back ? ' back' : '') + (!back && thUI.rev === p.id ? ' rev' : '') },
+    thScene(p, 'big'),
+    h('div', { class: 'th-body' },
+      h('div', { class: 'th-en' }, p.en),
+      h('div', { class: 'th-reveal' },
+        h('div', { class: 'th-hintline' }, 'Tap the card to see the Thai'),
+        h('div', { class: 'th-answer' }, h('div', { class: 'th-script' }, thText(p)), h('div', { class: 'th-rom' }, thRom(p)), h('div', { class: 'small muted', style: { marginTop: '6px' } }, p.n)))),
+    h('div', { class: 'th-stamp ok' }, 'GOT IT'), h('div', { class: 'th-stamp no' }, 'AGAIN'));
+}
+function thDecide(know) {
+  const q = thQ(); if (thUI.busy || !q.length) return;
+  thUI.busy = true;
+  const cards = document.querySelectorAll('.th-stage .th-card'), card = cards[cards.length - 1];
+  const id = q[0];
+  if (card) { card.style.transition = 'transform .28s ease-out,opacity .28s'; card.style.transform = `translateX(${know ? 900 : -900}px) rotate(${know ? 24 : -24}deg)`; card.style.opacity = '0'; }
+  setTimeout(() => {
+    q.shift();
+    if (know) { if (!thSt().learned.includes(id)) thSt().learned.push(id); thSt().xp += 10; } else q.push(id);
+    thUI.rev = null; thUI.busy = false; save(); render();
+  }, 240);
+}
+function thSwipe() {
+  const root = h('div'), q = thQ();
+  thUI.busy = false;
+  if (!q.length) {
+    root.append(h('div', { class: 'empty' }, h('div', { class: 'big' }, '🎉'), h('h2', null, 'You know every phrase'),
+      h('p', null, 'Run the deck again before you fly, or try Speak and Match.'),
+      h('button', { class: 'btn primary', onclick: () => { thSt().learned = []; thUI.queue = null; thUI.rev = null; save(); render(); } }, 'Start the deck again')));
+    return root;
+  }
+  const stage = h('div', { class: 'th-stage' });
+  if (q[1]) stage.append(thCard(thById[q[1]], true));
+  const p = thById[q[0]], card = thCard(p, false);
+  stage.append(card);
+  const ok = card.querySelector('.th-stamp.ok'), no = card.querySelector('.th-stamp.no');
+  let sx = 0, sy = 0, dx = 0, drag = false, moved = false;
+  const back = () => { card.style.transition = 'transform .25s'; card.style.transform = ''; ok.style.opacity = 0; no.style.opacity = 0; };
+  card.addEventListener('pointerdown', e => { if (thUI.busy) return; drag = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; try { card.setPointerCapture(e.pointerId); } catch (x) { } card.style.transition = 'none'; });
+  card.addEventListener('pointermove', e => {
+    if (!drag) return; dx = e.clientX - sx; const dy = e.clientY - sy;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) moved = true;
+    card.style.transform = `translate(${dx}px,${dy * 0.25}px) rotate(${dx / 18}deg)`;
+    ok.style.opacity = thClamp(dx / 90, 0, 1); no.style.opacity = thClamp(-dx / 90, 0, 1);
+  });
+  card.addEventListener('pointerup', () => {
+    if (!drag) return; drag = false;
+    if (!moved) { back(); card.classList.add('rev'); thUI.rev = p.id; thHear(p, false); return; }
+    if (dx > 100) thDecide(true); else if (dx < -100) thDecide(false); else back();
+  });
+  card.addEventListener('pointercancel', () => { drag = false; back(); });
+  const btn = (cls, label, fn, svg) => h('button', { class: 'th-round ' + cls, 'aria-label': label, onclick: fn }, thIcon(svg));
+  root.append(stage,
+    h('div', { class: 'th-ctl' },
+      btn('no', 'Still learning, show again later', () => thDecide(false), '<path d="M6 6l12 12M18 6L6 18"/>'),
+      btn('mid', 'Hear it', () => { card.classList.add('rev'); thUI.rev = p.id; thHear(p, false); }, TH_SPEAKER),
+      btn('ok', 'Got it', () => thDecide(true), '<path d="M5 12.5l4.5 4.5L19 7"/>')),
+    h('p', { class: 'small muted', style: { textAlign: 'center', margin: '0' } }, 'Tap the card for the Thai. Swipe right if you know it, left to see it again.'));
+  return root;
+}
+
+/* ---- speak ---- */
+function thSpeak() {
+  const root = h('div');
+  if (!thUI.spkOrder) thUI.spkOrder = thShuffle(TH_PH.map(p => p.id));
+  const p = thById[thUI.spkOrder[thUI.spkI % thUI.spkOrder.length]];
+  const next = () => { thUI.spkI++; render(); };
+  root.append(
+    h('p', { class: 'muted small', style: { margin: '0 0 10px' } }, 'Listen first, then say it back. The slow version is your friend.'),
+    h('div', { class: 'card th-spk' }, thScene(p, ''),
+      h('div', { class: 'in' },
+        h('div', { class: 'small muted' }, p.en),
+        h('div', { class: 'th-script' }, thText(p)),
+        h('div', { class: 'th-rom' }, thRom(p)),
+        h('div', { class: 'row', style: { marginTop: '10px' } },
+          h('button', { class: 'btn primary', onclick: () => thHear(p, false) }, thIcon(TH_SPEAKER), 'Listen'),
+          h('button', { class: 'btn', onclick: () => thHear(p, true) }, thIcon(TH_SPEAKER), 'Slow')))));
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const heardBox = h('div', { class: 'card hide' }), heardTxt = h('div', { class: 'th-heard' }), bar = h('i'), verdict = h('div', { style: { fontWeight: '700', marginTop: '8px' } });
+  heardBox.append(h('div', { class: 'label' }, 'What the mic heard'), heardTxt, h('div', { class: 'th-meter' }, bar), verdict);
+  if (SR && navigator.onLine) {
+    const mic = h('button', { class: 'th-mic', 'aria-label': 'Start listening' }, thIcon('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'));
+    const label = h('div', { class: 'small muted', style: { textAlign: 'center' } }, 'Tap and say it');
+    mic.addEventListener('click', () => {
+      if (thUI.rec) { try { thUI.rec.stop(); } catch (e) { } return; }
+      let alts = [];
+      const rec = new SR();
+      thUI.rec = rec;
+      rec.lang = 'th-TH'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
+      rec.onstart = () => { mic.classList.add('on'); label.textContent = 'Listening… tap to stop'; heardBox.classList.add('hide'); };
+      rec.onresult = e => {
+        const last = e.results[e.results.length - 1]; alts = [];
+        for (let i = 0; i < last.length; i++) alts.push(last[i].transcript);
+        heardTxt.textContent = alts[0] || ''; heardBox.classList.remove('hide');
+      };
+      rec.onerror = e => {
+        const c = e && e.error;
+        toast(c === 'not-allowed' || c === 'service-not-allowed' ? 'The mic is blocked here. Use the buttons below.' : c === 'no-speech' ? 'Did not hear anything. Try again.' : c === 'network' ? 'Scoring needs a connection. Use the buttons below.' : 'Mic problem. Use the buttons below.');
+      };
+      rec.onend = () => {
+        thUI.rec = null; mic.classList.remove('on'); label.textContent = 'Tap and say it';
+        if (!alts.length) return;
+        const sc = Math.max(...alts.map(a => thScore(a, p)));
+        bar.style.width = Math.round(sc * 100) + '%';
+        bar.style.background = sc >= .75 ? 'var(--ok)' : sc >= .45 ? 'var(--accent)' : 'var(--coral)';
+        verdict.textContent = sc >= .75 ? 'Sounds right!' : sc >= .45 ? 'Close. Listen again and match the rhythm.' : 'Not quite yet. Try the slow version first.';
+        heardBox.classList.remove('hide');
+        if (sc >= .45) thAddXP(5);
+      };
+      try { rec.start(); } catch (e) { thUI.rec = null; toast('Could not start the mic.'); }
+    });
+    root.append(mic, label, heardBox, h('p', { class: 'small muted' }, 'The mic guesses your Thai from sound alone and needs a connection, so treat the score as a rough guide and trust your ears.'));
+  }
+  root.append(h('div', { class: 'card', style: { marginTop: '14px' } },
+    h('div', { class: 'small muted', style: { marginBottom: '8px' } }, SR && navigator.onLine ? 'Not sure the mic got it? Judge yourself.' : 'Say it out loud after the voice, then check yourself.'),
+    h('div', { class: 'row wrap' },
+      h('button', { class: 'btn', onclick: () => thHear(p, true) }, 'Hear it slowly'),
+      h('button', { class: 'btn primary', onclick: () => { thAddXP(10); toast('Nice one! +10 XP'); next(); } }, 'Nailed it'),
+      h('button', { class: 'btn ghost', onclick: next }, 'Skip'))));
+  return root;
+}
+
+/* ---- match ---- */
+const TH_TILE_BG = ['linear-gradient(150deg,#ff8a5b,#ffd166)', 'linear-gradient(150deg,#5b8cff,#7ad7f0)', 'linear-gradient(150deg,#ff6f91,#ffb199)', 'linear-gradient(150deg,#2fbf8f,#8fe3c8)'];
+function thRound() { const m = thUI.m; m.qs = thShuffle(TH_PH).slice(0, 8); m.i = 0; m.score = 0; }
+function thMatch() {
+  const m = thUI.m, root = h('div');
+  if (!m.qs.length) thRound();
+  root.append(h('div', { class: 'seg', role: 'group', 'aria-label': 'Game mode' },
+    h('button', { 'aria-selected': String(m.mode === 'p2pic'), onclick: () => { m.mode = 'p2pic'; thRound(); render(); } }, 'Phrase to picture'),
+    h('button', { 'aria-selected': String(m.mode === 'pic2p'), onclick: () => { m.mode = 'pic2p'; thRound(); render(); } }, 'Picture to phrase')));
+  if (m.mode === 'p2pic') root.append(h('div', { class: 'chips' }, h('button', { class: 'chip' + (m.hint ? ' on' : ''), 'aria-pressed': String(m.hint), onclick: () => { m.hint = !m.hint; render(); } }, m.hint ? 'English hint: on' : 'English hint: off')));
+  if (m.i >= m.qs.length) {
+    const n = m.qs.length;
+    root.append(h('div', { class: 'th-final' }, h('div', { class: 'num' }, `${m.score}/${n}`),
+      h('h2', null, m.score === n ? 'Perfect round' : m.score >= n - 2 ? 'Nearly there' : 'Keep going'),
+      h('p', { class: 'muted' }, m.score === n ? 'You are ready to order dinner.' : 'Run it again. The phrases get stickier each round.'),
+      h('button', { class: 'btn primary', onclick: () => { thRound(); render(); } }, 'Play again')));
+    return root;
+  }
+  const p = m.qs[m.i];
+  const others = thShuffle(TH_PH.filter(x => x.id !== p.id));
+  const far = others.filter(x => x.c !== p.c).slice(0, 2);
+  const extra = others.filter(x => !far.includes(x)).slice(0, 1);
+  const opts = thShuffle([p, ...far, ...extra]);
+  root.append(h('div', { class: 'row', style: { justifyContent: 'space-between', margin: '0 0 8px' } }, h('span', { class: 'small muted' }, `Question ${m.i + 1} of ${m.qs.length}`), h('span', { class: 'small muted' }, `Score ${m.score}`)));
+  const feed = h('div', { class: 'th-feed' });
+  const nextBtn = h('button', { class: 'btn primary hide', style: { marginTop: '10px' }, onclick: () => { m.i++; render(); } }, 'Next');
+  let locked = false; const nodes = [];
+  const answer = (o, node) => {
+    if (locked) return; locked = true;
+    const good = o.id === p.id;
+    nodes.forEach(([x, n]) => { if (x.id === p.id) n.classList.add('ok'); else if (n === node) n.classList.add('bad'); else n.classList.add('dim'); });
+    if (good) { m.score++; thAddXP(5); }
+    feed.className = 'th-feed ' + (good ? 'ok' : 'bad'); feed.textContent = (good ? 'Yes! ' : 'Not this time. ') + p.en;
+    nextBtn.classList.remove('hide'); thHear(p, false);
+  };
+  if (m.mode === 'p2pic') {
+    root.append(h('div', { class: 'card th-prompt' }, h('div', { class: 'th-script' }, thText(p)), h('div', { class: 'th-rom' }, thRom(p)),
+      m.hint ? h('div', { class: 'small muted', style: { marginTop: '4px' } }, 'Hint: ' + p.en) : null,
+      h('button', { class: 'btn sm', style: { marginTop: '8px' }, onclick: () => thHear(p, false) }, thIcon(TH_SPEAKER), 'Hear it')));
+    const g = h('div', { class: 'th-grid' });
+    opts.forEach((o, i) => { const t = h('button', { class: 'th-tile', 'aria-label': 'Picture option ' + (i + 1) }, thScene(o, '', TH_TILE_BG[i])); nodes.push([o, t]); t.addEventListener('click', () => answer(o, t)); g.append(t); });
+    root.append(g);
+  } else {
+    root.append(h('div', { class: 'card th-prompt' }, thScene(p, ''), h('h2', { style: { fontSize: '19px' } }, 'Which phrase fits this picture?')));
+    const g = h('div', { class: 'th-opts' });
+    opts.forEach(o => { const t = h('button', { class: 'th-opt' }, h('span', { class: 'th-script' }, thText(o)), h('span', { class: 'th-rom' }, thRom(o))); nodes.push([o, t]); t.addEventListener('click', () => { thHear(o, false); answer(o, t); }); g.append(t); });
+    root.append(g);
+  }
+  root.append(feed, nextBtn);
+  return root;
+}
+
+/* ---- phrasebook ---- */
+let thBookQ = '';
+function thBook() {
+  const root = h('div'), list = h('div');
+  const q = h('input', { type: 'search', placeholder: 'Search phrases', value: thBookQ, 'aria-label': 'Search phrases', autocomplete: 'off' });
+  const draw = () => {
+    const needle = thBookQ.trim().toLowerCase();
+    list.replaceChildren(); let any = false;
+    Object.keys(TH_CAT).forEach(c => {
+      const items = TH_PH.filter(p => p.c === c && (!needle || p.en.toLowerCase().includes(needle) || thRom(p).toLowerCase().includes(needle) || thText(p).includes(needle)));
+      if (!items.length) return; any = true;
+      list.append(h('div', { class: 'section-title', style: { fontSize: '17px', margin: '16px 0 8px' } }, TH_CAT[c][0]));
+      items.forEach(p => list.append(h('button', { class: 'th-item', onclick: () => thHear(p, false) }, thScene(p, 'sm'),
+        h('span', { class: 'tx' }, h('span', { class: 'en' }, p.en), h('span', { class: 'th-script' }, thText(p)), h('span', { class: 'th-rom' }, thRom(p))),
+        thSt().learned.includes(p.id) ? h('span', { class: 'ck', 'aria-label': 'learned' }, '✓') : null)));
+    });
+    if (!any) list.append(h('div', { class: 'empty' }, 'No phrase matches that search.'));
+  };
+  q.addEventListener('input', () => { thBookQ = q.value; draw(); });
+  root.append(q, list); draw();
   return root;
 }
 
