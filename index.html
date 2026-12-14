@@ -314,6 +314,7 @@ details.paste textarea{margin-top:10px;min-height:110px}
 .th-item .th-rom{font-size:14px}
 .th-item .ck{color:var(--ok);font-weight:800;padding-right:6px}
 
+.th-help summary{font-weight:700;cursor:pointer;color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1360,23 +1361,48 @@ function thScene(p, cls, bg) {
     h('span', { class: 'e1' }, p.e[0]), p.e[1] ? h('span', { class: 'e2' }, p.e[1]) : null);
 }
 
-/* voice: uses the Thai voice already on the phone, so it also works with no signal */
-let thVoice = null, thNoteEl = null;
+/* voice: speaks through the phone's own Thai voice, so it also works with no signal.
+   Safari does not always list downloaded voices to web apps, so we fall back to asking for th-TH directly. */
+let thVoice = null, thStatusEl = null, thUtter = null, thWarnAt = 0;
+function thVoiceStatus() {
+  let n = 0; try { n = speechSynthesis.getVoices().length; } catch (e) { }
+  return thVoice ? `Thai voice found: ${thVoice.name || 'unnamed'} (${thVoice.lang}).`
+    : `Safari lists ${n} voice${n === 1 ? '' : 's'} and none is Thai. The app still asks the phone for Thai directly.`;
+}
 function thLoadVoices() {
-  try { thVoice = speechSynthesis.getVoices().find(v => /^th/i.test(v.lang)) || null; } catch (e) { }
-  if (thNoteEl) thNoteEl.classList.toggle('hide', !!thVoice);
+  try { thVoice = speechSynthesis.getVoices().find(v => /^th/i.test(v.lang) || /kanya|narisa/i.test(v.name || '')) || null; } catch (e) { }
+  if (thStatusEl) thStatusEl.textContent = thVoiceStatus();
 }
 try { thLoadVoices(); speechSynthesis.addEventListener('voiceschanged', thLoadVoices); } catch (e) { }
 function thHear(p, slow) {
   if (!('speechSynthesis' in window)) { toast('This browser cannot speak out loud.'); return; }
+  const synth = speechSynthesis;
   if (!thVoice) thLoadVoices();
-  if (!thVoice) { toast('No Thai voice on this phone yet. See the note at the top.'); return; }
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(thSay(p));
-    u.voice = thVoice; u.lang = thVoice.lang; u.rate = slow ? 0.55 : 0.85;
-    speechSynthesis.speak(u);
-  } catch (e) { toast('Could not play the audio.'); }
+  const u = new SpeechSynthesisUtterance(thSay(p));
+  u.lang = thVoice ? thVoice.lang : 'th-TH';
+  if (thVoice) u.voice = thVoice;
+  u.rate = slow ? 0.55 : 0.85; u.volume = 1;
+  let started = false;
+  u.onstart = () => { started = true; };
+  u.onerror = ev => { const c = ev && ev.error; if (c && c !== 'canceled' && c !== 'interrupted') toast('Audio problem: ' + c); };
+  thUtter = u; // keep a reference so it is not garbage collected mid-speech
+  const go = () => {
+    try { synth.resume(); synth.speak(u); } catch (e) { toast('Could not play the audio.'); return; }
+    setTimeout(() => { if (!started && thUtter === u && Date.now() - thWarnAt > 8000) { thWarnAt = Date.now(); toast('No sound yet. Open “No sound?” at the bottom of this page.'); } }, 1800);
+  };
+  let busy = false; try { busy = synth.speaking || synth.pending; } catch (e) { }
+  if (busy) { try { synth.cancel(); } catch (e) { } setTimeout(go, 60); } else go();
+}
+function thHelp() {
+  thStatusEl = h('div', { class: 'muted' }, thVoiceStatus());
+  return h('details', { class: 'card small th-help', style: { marginTop: '14px' } },
+    h('summary', null, 'No sound? Tap here'),
+    h('div', { style: { display: 'grid', gap: '8px', marginTop: '10px' } },
+      h('div', null, h('b', null, '1. Silent mode and volume. '), 'Silent mode can mute web apps on iPhone. Turn it off (side switch or Action Button) and raise the volume.'),
+      h('div', null, h('b', null, '2. Thai voice. '), 'Settings → Accessibility → Read & Speak → Voices → Thai, then download a voice while online.'),
+      h('div', null, h('b', null, '3. Safari. '), 'Safari does not always tell web apps about downloaded voices. The app asks for Thai directly, so give it a few taps.'),
+      thStatusEl,
+      h('button', { class: 'btn sm', onclick: () => thHear(thById.hello, false) }, thIcon(TH_SPEAKER), 'Test sound')));
 }
 
 /* scoring for the mic check */
@@ -1407,13 +1433,10 @@ function thaiPane() {
     h('span', { class: 'grow' }),
     h('button', { class: 'th-lang', 'aria-label': thSt().g === 'f' ? 'Polite ending: khâ, for women. Tap to switch.' : 'Polite ending: khráp, for men. Tap to switch.',
       onclick: () => { thSt().g = thSt().g === 'f' ? 'm' : 'f'; save(); render(); toast(thSt().g === 'f' ? 'Using khâ / khá (women)' : 'Using khráp (men)'); } }, thSt().g === 'f' ? 'ค่ะ' : 'ครับ')));
-  thNoteEl = h('div', { class: 'card th-note small' + (thVoice ? ' hide' : '') },
-    h('b', null, 'Get the Thai voice first. '), 'On iPhone: Settings → Accessibility → Read & Speak → Voices → Thai, then download a voice (older iOS: Spoken Content). Do it once while online and the audio works offline.');
-  root.append(thNoteEl);
   const modes = [['swipe', 'Swipe'], ['speak', 'Speak'], ['match', 'Match'], ['book', 'Phrasebook']];
   root.append(h('div', { class: 'chips', role: 'tablist' }, modes.map(([k, l]) =>
     h('button', { class: 'chip' + (thUI.mode === k ? ' on' : ''), role: 'tab', 'aria-selected': String(thUI.mode === k), onclick: () => { thUI.mode = k; render(); } }, l))));
-  root.append({ swipe: thSwipe, speak: thSpeak, match: thMatch, book: thBook }[thUI.mode]());
+  root.append({ swipe: thSwipe, speak: thSpeak, match: thMatch, book: thBook }[thUI.mode](), thHelp());
   return root;
 }
 
@@ -1466,10 +1489,11 @@ function thSwipe() {
   });
   card.addEventListener('pointerup', () => {
     if (!drag) return; drag = false;
-    if (!moved) { back(); card.classList.add('rev'); thUI.rev = p.id; thHear(p, false); return; }
+    if (!moved) { back(); return; }
     if (dx > 100) thDecide(true); else if (dx < -100) thDecide(false); else back();
   });
   card.addEventListener('pointercancel', () => { drag = false; back(); });
+  card.addEventListener('click', () => { if (moved || thUI.busy) return; card.classList.add('rev'); thUI.rev = p.id; thHear(p, false); });
   const btn = (cls, label, fn, svg) => h('button', { class: 'th-round ' + cls, 'aria-label': label, onclick: fn }, thIcon(svg));
   root.append(stage,
     h('div', { class: 'th-ctl' },
